@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Pumpjack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a straight-talking shop counter, same as the hook page.
+   IDEA: the pumpjack on the desk as the order ticket.
+   PICTURE: big live preview of the pumpjack, beam rocking, nameplate updating as you choose.
+   COLOUR and TYPE: truck-cab charcoal, hi-vis yellow accent, Barlow Condensed like jobsite signage.
+   LAYOUT: preview + quote left, choices right; past builds and order ticket below; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121314);--panel:light-dark(#ffffff,#1c1e20);--ink:light-dark(#17191b,#eceae4);--mute:light-dark(#5d6166,#a2a5a9);--line:light-dark(#dcdad3,#2f3235);--cab:light-dark(#24272b,#0b0c0d);--vis:#f5c400;--vis-ink:#17191b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+img{max-width:100%}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--cab);color:#f1efe8;padding-bottom:0}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:.01em}
+.top p{margin:8px 0 0;color:#c3c5c8;max-width:62ch}
+.brand{display:inline-block;background:var(--vis);color:var(--vis-ink);font:700 15px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:4px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.stage{background:var(--cab);border-radius:0 0 18px 18px;padding:0 0 18px;position:sticky;top:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:62vh}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:12px 20px 0;color:#f1efe8}
+.price .big{font:800 clamp(34px,5vw,48px)/1 "Barlow Condensed",sans-serif;color:var(--vis);white-space:nowrap}
+.price small{color:#b9bcc0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+.chip{font-size:13px;background:#33373c;color:#e6e4de;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.stbar{display:flex;flex-wrap:wrap;gap:4px 16px;padding:4px 20px 0}
+.controls{padding-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin-bottom:14px}
+.card h2{font-size:24px;font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--vis);outline-offset:3px;border-color:transparent}
+.sw button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible,.seg label:focus-within,.linkbtn:focus-visible,.shot:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
+.swname{font-size:14px;color:var(--mute);margin-top:8px}
+label.f{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{flex:1 1 200px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--vis);box-shadow:inset 0 0 0 1px var(--vis)}
+.seg input{accent-color:#c9a000;width:18px;height:18px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drop{display:flex;align-items:center;gap:12px;border:2px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:64px}
+.drop img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:14px Barlow,sans-serif;padding:6px 0;min-height:32px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}
+.qty input{width:90px;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:#c9a000}
+.builds h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:16px}
+.gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{display:block;padding:0;border:0;background:#000;cursor:zoom-in;aspect-ratio:4/3}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.gal figcaption{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.gal b{font:700 20px "Barlow Condensed",sans-serif}
+.gal span{color:var(--mute);font-size:14px}
+.dots{display:flex;gap:4px;margin-top:2px}
+.dots i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line)}
+.use{margin-top:auto;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.use:hover{border-color:var(--vis)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.lb.on{display:flex}
+.lb img{max-height:88vh;border-radius:10px}
+.lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font:700 22px Barlow,sans-serif;cursor:pointer}
+.ticket{background:var(--panel);border-top:1px solid var(--line)}
+.ticket h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;padding-left:12px}
+tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:700 18px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--ink);color:var(--ink);background:none}
+.btn.go{background:var(--vis);color:var(--vis-ink);border-color:var(--vis)}
+.msg{margin-top:12px;font-size:15px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;padding-top:0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{position:static;border-radius:14px}}
+@media(max-width:760px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <span class="brand">Layer3D · Estevan, SK</span>
+    <h1>Build your desk pumpjack</h1>
+    <p>A working, motor-driven pumpjack for the desk, office or shop counter. Pick the colours, put your company name or logo on the base, and send us your order.</p>
+    <p><a href="https://layer3d-hooks.netlify.app" style="color:var(--vis);font-weight:600">Also from Layer3D: build a headrest hook for your hard hat →</a></p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap grid">
+  <section class="stage" aria-label="Preview">
+    <svg id="pv" viewBox="0 0 400 270" role="img" aria-label="Preview of your pumpjack">
+      <defs>
+        <radialGradient id="spot" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#5a6068"/><stop offset="1" stop-color="#24272b"/></radialGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+        <radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <filter id="raise" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy=".8" stdDeviation=".5" flood-color="#000" flood-opacity=".45"/></filter>
+        <filter id="mono2" color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.33 -0.33 -0.33 1 0" result="a"/>
+          <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="2.2" intercept="-0.25"/></feComponentTransfer>
+          <feFlood id="flood2" flood-color="#fff" result="c"/>
+          <feComposite in="c" in2="b" operator="in"/>
+        </filter>
+      </defs>
+      <rect width="400" height="270" fill="url(#spot)"/>
+      <ellipse cx="200" cy="250" rx="178" ry="7" fill="url(#floor)"/>
+      <!-- base -->
+      <polygon class="bc" points="50,195 350,195 360,204 40,204"/>
+      <polygon points="50,195 350,195 360,204 40,204" fill="#fff" opacity=".22"/>
+      <rect class="bc" x="40" y="204" width="320" height="42" rx="2"/>
+      <rect x="40" y="204" width="320" height="42" rx="2" fill="url(#shade)"/>
+      <!-- platform and gearbox stand -->
+      <g class="fc">
+        <rect x="62" y="186" width="208" height="10" rx="1"/>
+        <path d="M92 186V150H148V160H172V186Z"/>
+      </g>
+      <path d="M92 150H148V156H92Z" fill="#fff" opacity=".12"/>
+      <!-- samson post -->
+      <g class="fs" stroke-linecap="round" fill="none">
+        <path d="M186 186L221 66M262 186L231 66M168 186L219 84" stroke-width="6"/>
+        <path d="M209 110H242M201 140H251M194 166H257M201 140L251 166M209 110L242 140" stroke-width="3.5"/>
+        <path d="M221 70V186M231 70V186" stroke-width="2.2"/>
+        <path id="rungs" stroke-width="1.6"/>
+      </g>
+      <rect class="fc" x="215" y="58" width="22" height="10" rx="1"/>
+      <!-- crank and counterweight -->
+      <g id="crank">
+        <rect class="fc" x="-14" y="-6" width="40" height="12" rx="3"/>
+        <rect x="-10" y="-1.5" width="18" height="3" rx="1.5" fill="#000" opacity=".5"/>
+        <path id="cw" class="fc cws" stroke-width="4" stroke-linejoin="round"/>
+        <path id="cwo" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
+        <path id="cwh" fill="#000" opacity=".45"/>
+        <path id="cap1" class="ac" stroke-width="2.5" stroke-linejoin="round"/><path id="cap2" class="ac" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="0" cy="0" r="4" fill="#9aa0a6"/>
+      </g>
+      <path id="bridle" d="" stroke="#c9ccd0" stroke-width="1.1" fill="none"/>
+      <rect id="carrier" x="330" y="124" width="12" height="4" rx="1" fill="#6c7177"/>
+      <line id="rod" x1="336" y1="126" x2="336" y2="196" stroke="#d8c7a0" stroke-width="2"/>
+      <line id="pit" class="fs" stroke-width="4" stroke-linecap="round"/>
+      <circle id="pin" r="2.6" fill="#b9bec4"/>
+      <!-- walking beam -->
+      <g id="beam">
+        <rect class="fc" x="104" y="50" width="220" height="13" rx="2"/>
+        <g fill="#000" opacity=".5"><rect x="128" y="54" width="28" height="5" rx="2.5"/><rect x="164" y="54" width="28" height="5" rx="2.5"/><rect x="262" y="54" width="26" height="5" rx="2.5"/><rect x="295" y="54" width="26" height="5" rx="2.5"/></g>
+        <rect x="104" y="50" width="220" height="3" fill="#fff" opacity=".12"/>
+        <rect class="fc" x="217" y="46" width="18" height="20" rx="2"/>
+        <rect class="fc" x="101" y="48" width="12" height="34" rx="2"/>
+        <g transform="translate(226 57)">
+          <path id="hh" class="fc"/>
+          <path id="hhh" fill="#000" opacity=".5"/>
+          <path id="hhl" fill="#fff" opacity=".14"/>
+          <path id="hc1" class="ac"/><path id="hc2" class="ac"/>
+        </g>
+      </g>
+      <!-- wellhead -->
+      <rect class="fc" x="331" y="186" width="10" height="10" rx="1"/>
+      <rect class="fc" x="333" y="172" width="6" height="16" rx="1"/>
+      <g class="as" fill="none" stroke-width="2.4"><circle cx="324" cy="182" r="6"/><circle cx="348" cy="182" r="6"/><path d="M318 182H330M324 176V188M342 182H354M348 176V188" stroke-width="1.4"/></g>
+      <path class="fc" d="M327 181H345V183H327Z"/>
+      <!-- nameplate -->
+      <image id="logo" x="60" y="214" width="100" height="22" preserveAspectRatio="xMidYMid meet" filter="url(#mono2)" visibility="hidden"/>
+      <g id="txt" filter="url(#raise)" font-family="'Barlow Condensed',sans-serif" font-weight="800"></g>
+      <text x="14" y="20" font-family="Barlow,sans-serif" font-size="9" fill="#c9ccd0">Preview is a rough guide · we send a proof first</text>
+    </svg>
+    <div class="price"><div><div class="big" id="each">Quote</div><small id="eachnote">per pumpjack</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot"></div><small id="totnote"></small></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="stbar"><button type="button" class="linkbtn" id="motion" style="color:#c3c5c8">Pause motion</button><button type="button" class="linkbtn" id="exbtn" style="color:#c3c5c8">See an example: LAYER3D logo</button></div>
+  </section>
+
+  <div class="controls">
+    <div class="card">
+      <h2>1. Build</h2>
+      <p class="hint">Every option comes with your custom nameplate text.</p>
+      <div class="seg" id="segBuild">
+        <label><input type="radio" name="build" value="motor"> Assembled with motor <b style="margin-left:auto">$125</b></label>
+        <label><input type="radio" name="build" value="text"> Assembled, no motor <b style="margin-left:auto">$115</b></label>
+        <label><input type="radio" name="build" value="flat"> Flat pack, build your own <b style="margin-left:auto">$85</b></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Frame colour</h2>
+      <p class="hint">Derrick, walking beam, gearbox and platform. Black is the classic look.</p>
+      <div class="sw" id="swFrame"></div>
+      <div class="swname" id="frameName"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Accent colour</h2>
+      <p class="hint">Your company colour on the horsehead, counterweights and wellhead handwheels.</p>
+      <div class="seg">
+        <label><input type="radio" name="astyle" value="caps" checked> End caps and handwheels</label>
+        <label><input type="radio" name="astyle" value="full"> Full horsehead and weights</label>
+      </div>
+      <div class="sw" id="swAcc" style="margin-top:14px"></div>
+      <div class="swname" id="accName"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Nameplate text</h2>
+      <p class="hint">Raised, underlined lettering across the front of the grey base. Short names print big; long names shrink to fit. Bases come in grey so we can build ahead; a different base colour is available on request, just mention it in your order notes.</p>
+      <div class="seg">
+        <label><input type="radio" name="tmode" value="none"> No text</label>
+        <label><input type="radio" name="tmode" value="custom" checked> Add text</label>
+      </div>
+      <div id="tfields">
+        <label class="f" for="t1">Your text <span class="hint" id="c1"></span></label>
+        <input type="text" id="t1" maxlength="32" placeholder="e.g. SMITH OILFIELD SERVICES">
+        <label class="f">Text colour</label>
+        <div class="sw" id="swText"></div>
+        <div class="swname" id="textName"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5. Company logo</h2>
+      <p class="hint">Upload your logo and we'll fit it on the nameplate, in one colour or in its own colours. There's a one-time $40 design charge for a new logo. The preview is a rough guide: we'll email you a proof before anything prints.</p>
+      <label class="drop" id="drop"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lthumb" alt="" hidden><span id="ltext"><b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span></span></label>
+      <button type="button" class="linkbtn" id="lclear" hidden>Remove logo</button>
+      <label class="check"><input type="checkbox" id="lrepeat"> I've ordered with this logo before (skip the $40 design charge)</label>
+      <div id="lfields" hidden>
+        <label class="f">Logo colours</label>
+        <div class="seg">
+          <label><input type="radio" name="lmode" value="one" checked> One colour</label>
+          <label><input type="radio" name="lmode" value="full"> Its own colours</label>
+        </div>
+        <div id="lone">
+          <label class="f">Logo colour</label>
+          <div class="sw" id="swLogo"></div>
+          <div class="swname" id="logoName"></div>
+        </div>
+        <div id="lfull" hidden>
+          <label class="f" for="ln">How many colours are in your logo?</label>
+          <select id="ln"><option value="2">2 colours</option><option value="3">3 colours</option><option value="4">4 colours</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. Quantity and delivery</h2>
+      <label class="f" for="q">How many pumpjacks?</label>
+      <div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><input type="number" id="q" min="1" max="200" value="1" inputmode="numeric"><button type="button" id="qp" aria-label="One more">+</button></div>
+      <label class="f">Delivery</label>
+      <div class="seg">
+        <label><input type="radio" name="ship" value="pickup" checked> Pick up in Estevan</label>
+        <label><input type="radio" name="ship" value="ship"> Ship to me</label>
+      </div>
+      <p class="hint" style="margin-top:8px">Shipping: $30 for 1, $35 for up to 3, $40 for up to 5. Larger orders are quoted.</p>
+      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST)</label>
+    </div>
+  </div>
+</div>
+</main>
+
+<section class="band builds">
+  <div class="wrap">
+    <h2>Builds we've made</h2>
+    <p class="hint" style="font-size:16px">Every one is printed and assembled to order. Tap a photo to see it bigger, or start from that colour scheme.</p>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<section class="band ticket">
+  <div class="wrap">
+    <h2>Your order</h2>
+    <div class="tgrid">
+      <div>
+        <table><tbody id="lines"></tbody></table>
+        <p class="hint" style="margin-top:10px">This is an estimate. We'll email you a proof of your nameplate and confirm the final price and timing before anything prints.</p>
+      </div>
+      <form id="of" novalidate>
+        <div class="row2">
+          <div><label class="f" for="nm">Name</label><input type="text" id="nm" autocomplete="name"></div>
+          <div><label class="f" for="co">Company (optional)</label><input type="text" id="co" autocomplete="organization"></div>
+          <div><label class="f" for="em">Email</label><input type="email" id="em" autocomplete="email"></div>
+          <div><label class="f" for="ph">Phone</label><input type="tel" id="ph" autocomplete="tel"></div>
+        </div>
+        <label class="f" for="nt">Anything else?</label>
+        <textarea id="nt" placeholder="Needed-by date, a different base colour, shipping address…"></textarea>
+        <div class="btns">
+          <button type="button" class="btn go" id="send" hidden>Order and pay by card</button>
+          <a class="btn go" id="mail" href="#">Email my order</a>
+          <button type="button" class="btn" id="copy">Copy order details</button>
+        </div>
+        <p class="msg" id="msg">Orders go to <b>layer3dsask@gmail.com</b>. If the email button doesn't open your mail app, copy the details and send them there or through Facebook Messenger.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<footer class="band foot"><div class="wrap">Layer3D · 3D printed in Estevan, Saskatchewan · <a href="https://layer3dsask.square.site/" style="color:inherit">layer3dsask.square.site</a> · <a href="https://layer3d-hooks.netlify.app" style="color:inherit">Build a headrest hook</a><br>Pumpjack design: "Oil City Memory" pumping unit by 小厮工作室 on MakerWorld, printed under the designer's commercial licence. Custom colours, nameplates and assembly by Layer3D.</div></footer>
+
+<form name="pumpjack-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="order_ref"><input name="name"><input name="company"><input name="email"><input name="phone">
+  <textarea name="order"></textarea><textarea name="notes"></textarea><input name="nameplate_text">
+  <input type="file" name="nameplate_svg"><input type="file" name="logo">
+</form>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbimg" alt=""><button type="button" id="lbx" aria-label="Close">×</button></div>
+
+<script>
+{
+const COLORS=[["Black","#1d1d1f"],["White","#efefeb"],["Grey","#8a8e93"],["Silver","#c4c7cb"],["Red","#c8202f"],["Orange","#ec6a12"],["Safety yellow","#f2c300"],["Lime green","#8cd61e"],["Light green","#5fc46a"],["Dark green","#1f6b34"],["Light blue","#5aaee8"],["Dark blue","#1b3f8f"],["Purple","#6b3fa0"],["Pink","#f06aa8"]];
+/* Prices per pumpjack by build option, plus the one-time logo design charge. */
+const P={motor:125,text:115,flat:85,setup:40,pst:.06};
+const TIERS=[[1,30],[3,35],[5,40]];
+function shipCost(q){for(const[m,c]of TIERS)if(q<=m)return c;return null}
+const BUILD={motor:"Assembled with motor",text:"Assembled, no motor",flat:"Flat pack, build your own"};
+const PLATE={left:56,right:344,mid:225,h:24,fs:26,gap:6};
+const BUILDS=[
+  ["6954","Canadian Plains","Yellow horsehead and weights, logo nameplate",{frame:0,acc:6,astyle:"full",base:2,t1:"CANADIAN PLAINS",tc:6}],
+  ["6889","Purple and black","Purple horsehead, weights and handwheels",{frame:0,acc:12,astyle:"full",base:2,t1:"",tc:0}],
+  ["6836","Rival Oilfield","Green horsehead and weights, green lettering",{frame:0,acc:8,astyle:"full",base:2,t1:"RIVAL OILFIELD",tc:8}],
+  ["6817","Prospera Shubham","White frame, green accents, black base with logo",{frame:1,acc:8,astyle:"full",base:0,t1:"PROSPERA SHUBHAM",tc:1}],
+  ["4760","Sunoco","Blue frame, yellow accents, full-colour logo",{frame:11,acc:6,astyle:"full",base:2,t1:"SUNOCO",tc:11}],
+  ["3876","Blue and orange","Blue frame with orange horsehead and weights",{frame:11,acc:5,astyle:"full",base:2,t1:"",tc:0}],
+  ["6980","CFO Rentals","White caps, white base, logo badge",{frame:0,acc:1,astyle:"caps",base:1,t1:"CFO RENTALS",tc:0}],
+  ["7124","Woodland DC","A batch order: dark green accents, green lettering",{frame:0,acc:9,astyle:"full",base:2,t1:"WOODLAND DC",tc:9}],
+  ["2754","Company batch","Orange caps, a name on every base",{frame:0,acc:5,astyle:"caps",base:2,t1:"Winter Oil Inc.",tc:0}]
+];
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S={build:"motor",repeat:false,sk:true,frame:0,acc:5,astyle:"caps",base:2,tmode:"custom",t1:"YOUR COMPANY",tc:0,lc:0,lmode:"one",ln:2,example:false,q:1,ship:"pickup",nm:"",co:"",em:"",ph:"",nt:"",paused:false};
+let logo=null,logoName="",logoAR=1,logoFile=null;
+const EX_LOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 70"><text x="150" y="56" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62">LAYER3D</text></svg>'),EX_AR=300/70;
+try{Object.assign(S,JSON.parse(localStorage.getItem("l3dpump1")||"{}"))}catch(e){}
+S.example=false;
+const save=()=>{try{localStorage.setItem("l3dpump1",JSON.stringify(S))}catch(e){}};
+const money=n=>"$"+n.toFixed(2);
+
+function swatches(el,key,avoid){
+  el.innerHTML=COLORS.map((c,i)=>{const off=avoid!=null&&i===avoid;return `<button type="button" data-i="${i}" aria-label="${c[0]}" aria-pressed="${S[key]===i}" ${off?'disabled title="Same as the base"':''} style="background:${c[1]}${off?';opacity:.25;cursor:not-allowed':''}"></button>`}).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S[key]=+b.dataset.i;S.example=false;render()};
+}
+
+/* static drawing bits */
+$("rungs").setAttribute("d",Array.from({length:11},(_,i)=>`M221 ${78+i*10.4}H231`).join(""));
+const arc=(r0,r1,a0,a1)=>{const p=(r,a)=>(r*Math.cos(a)).toFixed(2)+" "+(r*Math.sin(a)).toFixed(2);return `M${p(r0,a0)}L${p(r1,a0)}A${r1} ${r1} 0 0 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 0 0 ${p(r0,a0)}Z`};
+/* horsehead: a ring sector centred on the beam pivot, so the bridle always hangs straight down from x = pivot + HR */
+const HR=110,HI=93,H0=-.42,H1=.56,HC=.06;
+const pol=(r,a)=>(r*Math.cos(a)).toFixed(2)+" "+(r*Math.sin(a)).toFixed(2);
+/* crescent like the printed part: round face on the pivot circle, flatter back, thickest in the middle */
+const HM=(H0+H1)/2,HB=99;
+$("hh").setAttribute("d",`M${pol(HB,H0)}L${pol(HR,H0)}A${HR} ${HR} 0 0 1 ${pol(HR,H1)}L${pol(HB-2,H1)}Q${pol(86,HM)} ${pol(HB,H0)}Z`);
+$("hhl").setAttribute("d",arc(HR-2.5,HR,H0,H1));
+$("hc1").setAttribute("d",`M${pol(HB-1.5,H0-.02)}L${pol(HR+2,H0-.02)}L${pol(HR+2,H0+HC)}L${pol(HB-3,H0+HC+.01)}Z`);
+$("hc2").setAttribute("d",`M${pol(HB-4,H1-HC-.01)}L${pol(HR+2,H1-HC)}L${pol(HR+1,H1+.02)}L${pol(HB-1,H1+.035)}Z`);
+$("hhh").setAttribute("d",Array.from({length:8},(_,i)=>{const a=H0+HC+.05+i*((H1-H0-2*HC-.1)/7),r=103-3*Math.sin(Math.PI*(i+.5)/8),x=r*Math.cos(a),y=r*Math.sin(a),dx=-Math.sin(a),dy=Math.cos(a),w=2.6,l=4.5;
+  const P=(u,v)=>`${(x+dx*u+Math.cos(a)*v).toFixed(2)} ${(y+dy*u+Math.sin(a)*v).toFixed(2)}`;return `M${P(-w/2,-l/2)}L${P(w/2,-l/2)}L${P(w/2,l/2)}L${P(-w/2,l/2)}Z`}).join(""));
+/* counterweight: thick curved block like the printed part, concentric inner and outer arcs, rounded corners */
+const A=.68,R0=21,R1=44,CAP=.15;
+const IX=0;
+$("cw").setAttribute("d",arc(R0,R1,-A,A));$("cwo").setAttribute("d",arc(R0-2,R1+2,-A-.04,A+.04));
+$("cap1").setAttribute("d",arc(R0+4,R1+1,-A-.01,-A+CAP));
+$("cap2").setAttribute("d",arc(R0+4,R1+1,A-CAP,A+.01));
+$("cwh").setAttribute("d",[[-.38,26],[.38,26],[-.32,35],[.32,35],[0,30],[-.12,38],[.12,38]].map(([a,r])=>{const x=r*Math.cos(a),y=r*Math.sin(a);return `M${(x+1.6).toFixed(2)} ${y.toFixed(2)}a1.6 1.6 0 1 0 -3.2 0a1.6 1.6 0 1 0 3.2 0`}).join(""));
+
+/* motion: crank turns, beam rocks */
+const C={x:132,y:148},PIV={x:226,y:57},PIN=21,EQ={x:107,y:80},CARRIER=124;
+const rot=(p,o,a)=>({x:o.x+(p.x-o.x)*Math.cos(a)-(p.y-o.y)*Math.sin(a),y:o.y+(p.x-o.x)*Math.sin(a)+(p.y-o.y)*Math.cos(a)});
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let phi=2.2,last=0;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const PL=dist(EQ,{x:C.x+PIN,y:C.y});
+function beamAngle(pin){
+  /* the pitman is rigid: find the beam angle where the equalizer sits exactly PL from the crank pin */
+  let lo=-.4,hi=.4;const f=t=>dist(rot(EQ,PIV,t),pin)-PL;const flo=f(lo);
+  for(let i=0;i<30;i++){const m=(lo+hi)/2;if((f(m)>0)===(flo>0))lo=m;else hi=m}
+  return (lo+hi)/2;
+}
+function pose(){
+  const pin0={x:C.x+PIN*Math.cos(phi),y:C.y+PIN*Math.sin(phi)},th=beamAngle(pin0);
+  $("crank").setAttribute("transform",`translate(${C.x} ${C.y}) rotate(${(phi*180/Math.PI).toFixed(2)})`);
+  $("beam").setAttribute("transform",`rotate(${(th*180/Math.PI).toFixed(2)} ${PIV.x} ${PIV.y})`);
+  const pin=pin0,end=rot(EQ,PIV,th),cy=CARRIER+HR*th;
+  const pl=$("pit");pl.setAttribute("x1",pin.x);pl.setAttribute("y1",pin.y);pl.setAttribute("x2",end.x);pl.setAttribute("y2",end.y);
+  $("pin").setAttribute("cx",pin.x);$("pin").setAttribute("cy",pin.y);
+  $("bridle").setAttribute("d",`M334.5 57V${cy.toFixed(2)}M337.5 57V${cy.toFixed(2)}`);$("carrier").setAttribute("y",cy-2);$("rod").setAttribute("y1",cy);
+}
+function tick(t){if(!S.paused&&!reduce){if(last)phi+=Math.min(.05,(t-last)/1000)*1.6;pose()}last=t;requestAnimationFrame(tick)}
+
+function calc(){
+  const hasText=S.tmode==="custom"&&!!S.t1.trim(),hasLogo=!!logo;
+  const set=new Set();if(hasText)set.add(S.tc);if(hasLogo&&S.lmode==="one")set.add(S.lc);
+  const colours=set.size+(hasLogo&&S.lmode==="full"?+S.ln:0);
+  const q=Math.max(1,Math.min(200,S.q|0||1));
+  const each=P[S.build]||P.motor, setup=hasLogo&&!S.repeat?P.setup:0, goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=S.sk?(goods+(ship||0))*P.pst:0;
+  return{hasText,hasLogo,colours,q,each,setup,goods,pst,ship,total:goods+pst+(ship||0)};
+}
+
+/* Logo: trim empty margins, clear a white background, measure its shape */
+function prepLogo(url){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const k=Math.min(1,900/Math.max(img.naturalWidth||300,img.naturalHeight||300));
+        const w=Math.max(1,Math.round((img.naturalWidth||300)*k)),h=Math.max(1,Math.round((img.naturalHeight||300)*k));
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        const x=cv.getContext("2d");x.drawImage(img,0,0,w,h);
+        const d=x.getImageData(0,0,w,h),p=d.data;
+        let x0=w,y0=h,x1=-1,y1=-1;
+        for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4;
+          if(p[o]>235&&p[o+1]>235&&p[o+2]>235)p[o+3]=0;
+          if(p[o+3]>30){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+        x.putImageData(d,0,0);
+        if(x1<0){res({url,ar:w/h});return}
+        const cw=x1-x0+1,ch=y1-y0+1,c2=document.createElement("canvas");c2.width=cw;c2.height=ch;
+        c2.getContext("2d").drawImage(cv,x0,y0,cw,ch,0,0,cw,ch);
+        res({url:c2.toDataURL("image/png"),ar:cw/ch});
+      }catch(e){res({url,ar:(img.naturalWidth||1)/(img.naturalHeight||1)})}
+    };
+    img.onerror=()=>res({url,ar:1});
+    img.src=url;
+  });
+}
+
+function layout(c){
+  const g=$("txt"),im=$("logo");
+  g.innerHTML="";im.setAttribute("visibility","hidden");
+  const t=c.hasText?S.t1.trim():"";
+  if(!t&&!c.hasLogo)return;
+  const full=PLATE.right-PLATE.left;
+  let el=null,tw=0;
+  if(t){
+    el=document.createElementNS(NS,"text");el.setAttribute("font-size",PLATE.fs);el.setAttribute("fill",COLORS[S.tc][1]);el.textContent=t;g.appendChild(el);
+    try{tw=el.getComputedTextLength()}catch(e){tw=t.length*PLATE.fs*.42}
+  }
+  let lh=c.hasLogo?PLATE.h:0,lw=c.hasLogo?lh*logoAR:0;
+  if(c.hasLogo&&!t&&lw>full){lw=full;lh=full/logoAR}
+  if(c.hasLogo&&t&&lw>full*.45){lw=full*.45;lh=lw/logoAR}
+  const gap=t&&c.hasLogo?PLATE.gap:0;
+  let W=lw+gap+tw,s=W>full?Math.max(.7,full/W):1;
+  lw*=s;lh*=s;const fs=PLATE.fs*s;let twS=tw*s;
+  const room=full-lw-gap;if(twS>room)twS=room;
+  W=lw+gap+twS;
+  let x=(PLATE.left+PLATE.right)/2-W/2;
+  if(c.hasLogo){
+    im.setAttribute("href",logo);im.setAttribute("visibility","visible");
+    im.setAttribute("x",x);im.setAttribute("width",lw);im.setAttribute("y",PLATE.mid-lh/2);im.setAttribute("height",lh);
+    if(S.lmode==="one")im.setAttribute("filter","url(#mono2)");else im.removeAttribute("filter");
+    $("flood2").setAttribute("flood-color",COLORS[S.lc][1]);
+    x+=lw+gap;
+  }
+  if(el){
+    const base=PLATE.mid+fs*.27;
+    el.setAttribute("x",x);el.setAttribute("y",base);el.setAttribute("font-size",fs);
+    if(twS<tw*s-.01){el.setAttribute("textLength",twS);el.setAttribute("lengthAdjust","spacingAndGlyphs")}
+    /* raised underline bar, joined to the bottom of the letters like the printed nameplates */
+    const u=document.createElementNS(NS,"rect");u.setAttribute("x",x-fs*.06);u.setAttribute("y",base-fs*.01);u.setAttribute("width",twS+fs*.12);u.setAttribute("height",fs*.13);u.setAttribute("rx",fs*.02);u.setAttribute("fill",COLORS[S.tc][1]);g.appendChild(u);
+  }
+}
+
+function withExample(fn){
+  if(!S.example)return fn();
+  const s0=S,l0=logo,a0=logoAR;
+  S=Object.assign({},S,{frame:0,acc:6,astyle:"caps",base:2,lc:0,lmode:"one",tmode:"none",t1:""});logo=EX_LOGO;logoAR=EX_AR;
+  try{return fn()}finally{S=s0;logo=l0;logoAR=a0}
+}
+function paint(){
+  const set=(sel,attr,v)=>document.querySelectorAll(sel).forEach(e=>e.setAttribute(attr,v));
+  const fr=COLORS[S.frame][1],ac=COLORS[S.acc][1];
+  set(".fc","fill",fr);set(".fs","stroke",fr);set(".bc","fill",COLORS[S.base][1]);
+  set(".ac","fill",ac);set(".as","stroke",ac);
+  const full=S.astyle==="full";
+  $("cw").setAttribute("fill",full?ac:fr);$("cw").setAttribute("stroke",full?ac:fr);$("cap1").setAttribute("stroke",ac);$("cap2").setAttribute("stroke",ac);$("hh").setAttribute("fill",full?ac:fr);
+  set(".capS","fill",ac);
+}
+function render(){
+  S.base=2;
+  if(S.tc===S.base)S.tc=S.base===0?1:0;if(S.lc===S.base)S.lc=S.base===0?1:0;
+  const c=withExample(calc);S.q=c.q;
+  swatches($("swFrame"),"frame");swatches($("swAcc"),"acc");swatches($("swText"),"tc",S.base);swatches($("swLogo"),"lc",S.base);
+  $("frameName").textContent=COLORS[S.frame][0];$("accName").textContent=COLORS[S.acc][0];
+  $("textName").textContent=COLORS[S.tc][0];$("logoName").textContent=COLORS[S.lc][0];
+  $("lrepeat").checked=S.repeat;$("sk").checked=S.sk;
+  for(const n of["tmode","ship","lmode","astyle","build"])document.querySelector(`input[name=${n}][value="${S[n]}"]`).checked=true;
+  $("tfields").hidden=S.tmode!=="custom";
+  $("lfields").hidden=!logo;$("lone").hidden=S.lmode!=="one";$("lfull").hidden=S.lmode!=="full";$("ln").value=S.ln;
+  ["t1","nm","co","em","ph","nt"].forEach(k=>{if($(k).value!==S[k])$(k).value=S[k]});
+  $("q").value=c.q;$("c1").textContent=S.t1.length+"/32";
+  withExample(()=>{paint();layout(c)});
+  $("exbtn").textContent=S.example?"Back to my design":"See an example: LAYER3D logo";
+  $("motion").textContent=reduce?"Motion off (system setting)":S.paused?"Start motion":"Pause motion";
+  $("each").textContent=money(c.each);$("eachnote").textContent="per pumpjack · "+BUILD[S.build].toLowerCase();
+  $("tot").textContent=c.ship===null?"Total "+money(c.total)+" + ship":"Total "+money(c.total);$("totnote").textContent=c.q+" pumpjack"+(c.q>1?"s":"")+(c.setup?", logo design":"")+(S.sk?", PST incl.":"")+(S.ship==="ship"?(c.ship===null?", shipping quoted":", shipping incl."):", pickup");
+  const chips=S.example?["Example: black frame","Yellow caps","LAYER3D logo"]:[BUILD[S.build],COLORS[S.frame][0]+" frame",COLORS[S.acc][0]+(S.astyle==="full"?" horsehead and weights":" caps"),COLORS[S.base][0]+" base"];
+  if(!S.example){if(c.hasText)chips.push(COLORS[S.tc][0]+" text");if(c.hasLogo)chips.push(S.lmode==="one"?COLORS[S.lc][0]+" logo":S.ln+"-colour logo")}
+  $("chips").innerHTML=chips.map(t=>`<span class="chip">${esc(t)}</span>`).join("");
+  const L=[[`${BUILD[S.build]} × ${c.q} @ ${money(c.each)}`,money(c.each*c.q)]];
+  if(c.setup)L.push(["Logo design (one time)",money(c.setup)]);
+  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",c.ship===null?"Quote":money(c.ship)]);
+  if(S.sk)L.push(["PST 6%",money(c.pst)]);
+  const D=[["Frame",COLORS[S.frame][0]],["Accent",COLORS[S.acc][0]+(S.astyle==="full"?", full horsehead and weights":", end caps and handwheels")],["Base","Grey (other colours on request)"],
+    ["Nameplate text",c.hasText?S.t1.trim()+" ("+COLORS[S.tc][0]+")":"None"],
+    ["Logo",c.hasLogo?(S.lmode==="one"?COLORS[S.lc][0]:S.ln+" colours"):"None"],
+    ];
+  $("lines").innerHTML=L.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:nowrap">${esc(r[1])}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td style="white-space:nowrap">${money(c.total)}${c.ship===null?" + ship":""}</td></tr>`+D.map(r=>`<tr><td style="color:var(--mute)">${esc(r[0])}</td><td style="color:var(--mute)">${esc(r[1])}</td></tr>`).join("");
+  const sub=`Pumpjack order: ${c.q} × ${COLORS[S.acc][0]} on ${COLORS[S.frame][0]}${c.hasText?" – "+S.t1.trim():""}`;
+  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(c));
+  save();
+}
+function summary(c){
+  c=c||calc();const v=s=>(s||"").trim()||"-";
+  return ["DESK PUMPJACK ORDER",
+    "Build: "+BUILD[S.build]+" ("+money(c.each)+" each)",
+    "Frame colour: "+COLORS[S.frame][0],
+    "Accent: "+COLORS[S.acc][0]+(S.astyle==="full"?" (full horsehead and weights)":" (end caps and handwheels)"),
+    "Base colour: Grey (ask in notes for another colour)",
+    "Nameplate text: "+(c.hasText?S.t1.trim()+" ("+COLORS[S.tc][0]+")":"none"),
+    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?COLORS[S.lc][0]:S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $40 design)"):"none"),
+    "Quantity: "+c.q,"Delivery: "+(S.ship==="ship"?"Ship":"Pickup in Estevan"),
+    "Estimated total: "+money(c.total)+(S.sk?" incl. PST":"")+(c.ship===null?" + shipping quote":S.ship==="ship"?" incl. shipping":""),"",
+    "Name: "+v(S.nm),"Company: "+v(S.co),"Email: "+v(S.em),"Phone: "+v(S.ph),"Notes: "+v(S.nt),
+    c.hasLogo?"\n(Please attach your logo file to this email.)":""].join("\n");
+}
+
+/* gallery */
+$("gal").innerHTML=BUILDS.map((b,i)=>{const p=b[3];return `<figure><button type="button" class="shot" data-g="${i}" aria-label="View ${esc(b[1])} build larger"><img src="img/${b[0]}.jpg" alt="${esc(b[1])} pumpjack build" loading="lazy"></button><figcaption><b>${esc(b[1])}</b><span>${esc(b[2])}</span><div class="dots">${[p.frame,p.acc,p.base].map(k=>`<i style="background:${COLORS[k][1]}" title="${COLORS[k][0]}"></i>`).join("")}</div><button type="button" class="use" data-u="${i}">Start from this scheme</button></figcaption></figure>`}).join("");
+$("gal").onclick=e=>{
+  const g=e.target.closest("[data-g]"),u=e.target.closest("[data-u]");
+  if(g){const b=BUILDS[+g.dataset.g];$("lbimg").src=`img/${b[0]}.jpg`;$("lbimg").alt=b[1]+" pumpjack build";$("lb").classList.add("on");$("lbx").focus()}
+  if(u){const pr=BUILDS[+u.dataset.u][3];Object.assign(S,pr,{tmode:pr.t1?"custom":"none",example:false});render();document.querySelector(".stage").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
+};
+const closeLb=()=>$("lb").classList.remove("on");
+$("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLb()});
+
+document.addEventListener("input",e=>{
+  const id=e.target.id;
+  if(["t1","nm","co","em","ph","nt"].includes(id)){S[id]=e.target.value;if(id==="t1")S.example=false;render()}
+  else if(id==="q"){S.q=parseInt(e.target.value)||1;render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="lrepeat"){S.repeat=t.checked;render()}
+  if(t.id==="sk"){S.sk=t.checked;render()}
+  if(["tmode","lmode","ship","astyle","build"].includes(t.name)){S[t.name]=t.value;S.example=false;render()}
+  if(t.id==="ln"){S.ln=+t.value;render()}
+});
+$("exbtn").onclick=()=>{S.example=!S.example;render()};
+$("motion").onclick=()=>{S.paused=!S.paused;render()};
+$("qm").onclick=()=>{S.q=Math.max(1,S.q-1);render()};
+$("qp").onclick=()=>{S.q=Math.min(200,S.q+1);render()};
+$("lf").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    const out=await prepLogo(r.result);
+    logo=out.url;logoAR=out.ar||1;logoName=f.name;logoFile=f;$("lthumb").src=r.result;$("lthumb").hidden=false;
+    $("ltext").innerHTML="";const b=document.createElement("b");b.textContent=f.name;
+    $("ltext").append(b,document.createElement("br"),Object.assign(document.createElement("span"),{className:"hint",textContent:"Tap to change"}));
+    $("lclear").hidden=false;S.example=false;render()};
+  r.readAsDataURL(f);
+};
+$("lclear").onclick=()=>{logo=null;logoName="";logoFile=null;$("lf").value="";$("lthumb").hidden=true;$("lclear").hidden=true;
+  $("ltext").innerHTML='<b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span>';render()};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(summary());$("msg").textContent="Copied. Paste it into an email to layer3dsask@gmail.com or a Facebook message."}
+  catch(e){$("msg").textContent="Couldn't copy automatically. Select the order above and copy it by hand."}
+};
+$("of").onsubmit=e=>e.preventDefault();
+
+/* Nameplate SVG: the customer's text as outlines in Barlow Condensed ExtraBold, with the underline bar, ready to import */
+let fontP=null;
+const getFont=()=>fontP||(fontP=new Promise((res,rej)=>{if(!window.opentype)return rej(new Error("no opentype"));opentype.load("fonts/bc800.woff",(err,f)=>err?rej(err):res(f))}));
+async function nameplateSVG(text,colour){
+  const f=await getFont(),size=100,p=f.getPath(text,0,0,size),b=p.getBoundingBox();
+  const ux=b.x1-size*.06,uw=(b.x2-b.x1)+size*.12,uy=-size*.01,uh=size*.13,pad=4;
+  const x0=Math.min(b.x1,ux)-pad,y0=b.y1-pad,x1=Math.max(b.x2,ux+uw)+pad,y1=Math.max(b.y2,uy+uh)+pad,W=x1-x0,H=y1-y0;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0.toFixed(2)} ${y0.toFixed(2)} ${W.toFixed(2)} ${H.toFixed(2)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}">\n<title>${esc(text)}</title>\n<path fill="${colour}" d="${p.toPathData(2)}"/>\n<rect fill="${colour}" x="${ux.toFixed(2)}" y="${uy.toFixed(2)}" width="${uw.toFixed(2)}" height="${uh.toFixed(2)}" rx="${(size*.02).toFixed(2)}"/>\n</svg>\n`;
+}
+/* Netlify adds a hidden form-name input to detected forms at deploy, so its presence means orders can post */
+const onSite=/netlify\.app$/.test(location.hostname)||!!document.querySelector('form[name="pumpjack-order"] input[name="form-name"]');
+if(onSite){$("send").hidden=false;$("mail").hidden=true;$("msg").textContent="You'll pay securely by card through Square, and Square emails your receipt. We email a proof of your design before anything prints."}
+function showThanks(rec,paid){
+  const tesc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tg=document.querySelector(".ticket .tgrid");
+  document.querySelector(".ticket h2").textContent=paid?"Order paid":"Order received";
+  const steps=paid?`<li>Square has emailed your receipt to <b>${tesc(rec.email)}</b>.</li><li>We'll email a proof of your design. Once you approve it, we print and assemble your pumpjack.</li><li>Then it's ready to pick up in Estevan or we ship it to you.</li>`:`<li>We'll email a proof of your design to <b>${tesc(rec.email)}</b>.</li><li>Along with it you'll get a Square payment link for the final price.</li><li>Once it's paid, we print and assemble your pumpjack. Then it's ready to pick up in Estevan or we ship it to you.</li>`;
+  tg.innerHTML=`<div><h3 style="font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 6px">Thanks, ${tesc(rec.name.split(" ")[0])}! ${paid?"Your order is paid.":"Your order is in."}</h3><p style="margin:0 0 12px">Order number <b style="white-space:nowrap">${tesc(rec.ref)}</b>. Keep it handy if you get in touch.</p><table><tbody>${paid?rec.rows.replace("Estimated total","Total paid"):rec.rows}</tbody></table></div><div><h3 style="font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 6px">What happens next</h3><ol style="padding-left:20px;margin:0 0 12px;display:grid;gap:8px">${steps}</ol><p class="hint">Questions? Email layer3dsask@gmail.com and mention your order number.</p></div>`;
+  document.querySelector(".ticket").scrollIntoView({block:"start"});
+}
+/* back from Square checkout */
+{const qs=new URLSearchParams(location.search);if(qs.get("paid")){let rec=null;try{rec=JSON.parse(sessionStorage.getItem("l3dOrder")||"null")}catch(e){}
+  if(rec&&rec.ref===qs.get("paid")){try{sessionStorage.removeItem("l3dOrder")}catch(e){}setTimeout(()=>showThanks(rec,true),300)}
+  try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+$("send").onclick=async()=>{
+  const c=calc();
+  if(!S.nm.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.em.trim())){$("msg").textContent="Please add your name and a valid email so we can send your proof.";($(!S.nm.trim()?"nm":"em")).focus();return}
+  $("send").disabled=true;$("send").textContent="Sending…";
+  try{
+    const fd=new FormData();
+    const d=new Date(),ref="PJ-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+    fd.append("form-name","pumpjack-order");fd.append("order_ref",ref);fd.append("bot-field","");
+    fd.append("name",S.nm.trim());fd.append("company",S.co.trim());fd.append("email",S.em.trim());fd.append("phone",S.ph.trim());
+    fd.append("order",summary(c));fd.append("notes",S.nt.trim());fd.append("nameplate_text",c.hasText?S.t1.trim():"");
+    if(c.hasText){try{const svg=await nameplateSVG(S.t1.trim(),COLORS[S.tc][1]);const nm=(S.t1.trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"nameplate")+"-nameplate.svg";fd.append("nameplate_svg",new File([svg],nm,{type:"image/svg+xml"}))}catch(e){}}
+    if(logoFile)fd.append("logo",logoFile,logoFile.name);
+    const r=await fetch("/",{method:"POST",body:fd});
+    if(!r.ok)throw new Error(r.status);
+    const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim()};
+    /* then hand over to Square checkout for the live total; the price is recalculated on the server */
+    let url=null;
+    try{
+      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),build:S.build,q:c.q,ship:S.ship,sk:S.sk,logo:c.hasLogo,repeat:S.repeat,summary:summary(c)})});
+      if(pr.ok){const j=await pr.json();url=j.url||null}
+    }catch(e){}
+    if(url){try{sessionStorage.setItem("l3dOrder",JSON.stringify(rec))}catch(e){}location.href=url;return}
+    showThanks(rec,false);
+  }catch(e){
+    $("send").disabled=false;$("send").textContent="Order and pay by card";
+    $("msg").textContent="That didn't go through. Please try again, or use Copy order details and email layer3dsask@gmail.com.";
+  }
+};
+pose();render();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+requestAnimationFrame(tick);
+}
+</script>
+<script src="js/opentype.min.js" defer></script>
+</body>
+</html>

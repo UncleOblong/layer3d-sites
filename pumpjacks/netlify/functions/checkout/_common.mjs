@@ -1,0 +1,26 @@
+/* Shared Square checkout helper. Env vars set in Netlify: SQUARE_ACCESS_TOKEN (required),
+   SQUARE_LOCATION_ID (default Layer3D Estevan), SQUARE_PST_TAX_ID (default Saskatchewan PST), SQUARE_ENV=sandbox for testing. */
+const LOC=process.env.SQUARE_LOCATION_ID||"L24AGQBW9RBHA";
+const PST=process.env.SQUARE_PST_TAX_ID||"OGHSATTL3Y53BLOX2F4XO2HM";
+const API=process.env.SQUARE_ENV==="sandbox"?"https://connect.squareupsandbox.com":"https://connect.squareup.com";
+export const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{"Content-Type":"application/json"}});
+export const money=c=>({amount:Math.round(c),currency:"CAD"});
+export async function readBody(req){
+  if(req.method!=="POST")return null;
+  try{const b=await req.json();return b&&typeof b==="object"?b:null}catch(e){return null}
+}
+export const clean=(v,n=200)=>String(v??"").replace(/[\u0000-\u001f]+/g," ").trim().slice(0,n);
+export async function paymentLink(req,{ref,email,items,sk,ship,note}){
+  const token=process.env.SQUARE_ACCESS_TOKEN;
+  if(!token)return json({error:"not configured"},503);
+  const origin=new URL(req.url).origin;
+  const order={location_id:LOC,reference_id:clean(ref,40),line_items:items};
+  if(sk)order.taxes=[{uid:"pst",catalog_object_id:PST,scope:"ORDER"}];
+  const body={idempotency_key:crypto.randomUUID(),order,payment_note:clean(ref+" "+note,500),
+    checkout_options:{redirect_url:origin+"/?paid="+encodeURIComponent(clean(ref,40)),ask_for_shipping_address:!!ship,merchant_support_email:"layer3dsask@gmail.com"}};
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||""))body.pre_populated_data={buyer_email:clean(email,254)};
+  const r=await fetch(API+"/v2/online-checkout/payment-links",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.payment_link?.url){console.error("square error",r.status,JSON.stringify(d.errors||d));return json({error:"square"},502)}
+  return json({url:d.payment_link.url});
+}

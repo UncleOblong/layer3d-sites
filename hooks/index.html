@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Hook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a straight-talking shop counter, practical and confident.
+   IDEA: the hook sitting on the truck seat as the order ticket.
+   PICTURE: big live preview of the hook on a headrest, updates as you choose.
+   COLOUR and TYPE: truck-cab charcoal, hi-vis yellow accent, Barlow Condensed like jobsite signage.
+   LAYOUT: preview + live price left, choices right; order ticket below; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121314);--panel:light-dark(#ffffff,#1c1e20);--ink:light-dark(#17191b,#eceae4);--mute:light-dark(#5d6166,#a2a5a9);--line:light-dark(#dcdad3,#2f3235);--cab:light-dark(#24272b,#0b0c0d);--vis:#f5c400;--vis-ink:#17191b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--cab);color:#f1efe8;padding-bottom:0}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:.01em}
+.top p{margin:8px 0 0;color:#c3c5c8;max-width:60ch}
+.brand{display:inline-block;background:var(--vis);color:var(--vis-ink);font:700 15px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:4px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.stage{background:var(--cab);border-radius:0 0 18px 18px;padding:0 0 20px;position:sticky;top:12px}
+.stage svg{display:block;width:100%;height:auto;max-height:62vh}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:14px 20px 0;color:#f1efe8}
+.price .big{font:800 clamp(38px,6vw,56px)/1 "Barlow Condensed",sans-serif;color:var(--vis);white-space:nowrap}
+.price small{color:#b9bcc0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+.chip{font-size:13px;background:#33373c;color:#e6e4de;border-radius:99px;padding:3px 10px;white-space:nowrap}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{position:static;border-radius:14px}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <span class="brand">Layer3D · Estevan, SK</span>
+    <h1>Build your headrest hook</h1>
+    <p>Hang your hard hat and vest on the back of the seat. Pick a colour, add your name or company logo, and see the price as you go.</p>
+    <p><a href="https://layer3d-pumpjacks.netlify.app" style="color:var(--vis);font-weight:600">Also from Layer3D: build a custom desk pumpjack →</a></p>
+  </div>
+</header>
+
+<style>
+.controls{padding-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin-bottom:14px}
+.card h2{font-size:24px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 span{font:500 14px Barlow,sans-serif;color:var(--mute);white-space:nowrap}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--vis);outline-offset:3px;border-color:transparent}
+.sw button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible,.seg label:focus-within{outline:3px solid var(--vis);outline-offset:2px}
+.swname{font-size:14px;color:var(--mute);margin-top:8px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{flex:1 1 140px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--vis);box-shadow:inset 0 0 0 1px var(--vis)}
+.seg input{accent-color:#c9a000;width:18px;height:18px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drop{display:flex;align-items:center;gap:12px;border:2px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:64px}
+.drop img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:6px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:14px Barlow,sans-serif;padding:6px 0;min-height:32px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}
+.qty input{width:90px;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:#c9a000}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" style="padding-top:0">
+<div class="wrap grid">
+  <section class="stage" aria-label="Preview and price">
+    <svg id="pv" viewBox="-82 -54 164 112" role="img" aria-label="Preview of your hook">
+      <defs>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+        <radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <filter id="raise" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy=".25" stdDeviation=".15" flood-color="#000" flood-opacity=".5"/></filter>
+        <filter id="engr" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy=".3" stdDeviation=".1" flood-color="#fff" flood-opacity=".22"/></filter>
+        <filter id="mono2" color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.33 -0.33 -0.33 1 0" result="a"/>
+          <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="2.2" intercept="-0.25"/></feComponentTransfer>
+          <feFlood id="flood2" flood-color="#fff" result="c"/>
+          <feComposite in="c" in2="b" operator="in"/>
+        </filter>
+        <path id="hookShape" d="M63.91 -11.90L63.69 -12.45L63.27 -13.02L62.72 -13.46L62.08 -13.74L60.70 -14.14L60.00 -14.22L59.19 -14.07L58.37 -13.62L49.80 -5.44L49.38 -4.92L49.04 -4.08L48.99 -3.19L49.42 -1.35L49.88 -0.53L50.38 -0.04L50.89 0.25L52.83 0.82L53.41 0.84L53.88 0.77L54.43 0.57L54.93 0.25L63.79 -8.27L64.17 -8.96L64.33 -9.85L64.28 -10.41ZM47.13 42.99L46.34 43.32L45.48 43.43L24.68 43.43L24.13 43.38L23.45 43.19L22.51 42.61L21.95 41.98L21.62 41.37L8.43 8.73L7.80 7.71L7.10 7.01L6.08 6.39L5.14 6.08L4.15 5.97L-39.02 5.97L-39.81 6.04L-40.77 6.31L-41.48 6.67L-42.27 7.27L-42.91 8.03L-43.38 8.91L-46.58 16.82L-47.26 17.75L-48.20 18.38L-48.89 18.60L-49.55 18.67L-64.88 18.67L-65.58 18.59L-66.12 18.41L-66.97 17.90L-67.55 17.27L-67.95 16.51L-68.15 15.54L-68.15 -5.26L-68.07 -5.96L-67.89 -6.50L-67.38 -7.35L-66.75 -7.93L-65.86 -8.37L-64.88 -8.53L43.05 -8.53L44.23 -8.68L45.33 -9.12L46.29 -9.83L55.54 -18.68L56.04 -19.30L56.51 -20.18L56.78 -21.14L56.85 -21.94L56.85 -40.27L57.00 -41.12L57.37 -41.90L57.82 -42.46L58.38 -42.91L59.02 -43.23L59.72 -43.40L64.99 -43.43L65.56 -43.35L66.11 -43.18L66.86 -42.75L67.55 -42.02L67.95 -41.26L68.15 -40.27L68.15 -6.04L67.96 -4.94L67.50 -4.08L57.92 5.15L57.23 5.62L56.58 5.86L55.74 5.97L29.68 5.97L28.70 6.07L27.76 6.38L27.23 6.66L26.59 7.13L25.81 8.01L20.02 17.27L19.65 17.99L19.41 18.75L19.31 19.95L19.41 20.75L19.57 21.33L25.23 35.32L25.73 36.18L26.40 36.91L27.22 37.48L28.13 37.88L28.71 38.01L29.50 38.08L39.19 38.08L40.20 37.92L41.16 37.55L42.01 36.98L42.71 36.24L43.15 35.55L43.52 34.60L43.68 33.59L43.69 28.61L43.76 28.23L43.92 27.92L44.38 27.52L44.93 27.37L47.60 27.38L47.98 27.47L48.32 27.67L48.64 28.07L48.78 28.61L48.77 40.42L48.59 41.26L48.27 41.90L47.71 42.56Z"/>
+      </defs>
+      <rect x="-82" y="-54" width="164" height="112" fill="#24272b"/>
+      <ellipse cx="2" cy="50" rx="62" ry="4" fill="url(#floor)"/>
+      <use href="#hookShape" transform="translate(.6 1.8)" fill="#000" opacity=".55" fill-rule="evenodd"/>
+      <use href="#hookShape" id="hk" fill="#1d1d1f" fill-rule="evenodd"/>
+      <use href="#hookShape" fill="url(#shade)" fill-rule="evenodd"/>
+      <use href="#hookShape" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".35"/>
+      <image id="logo" x="-52" y="-6" width="100" height="9.4" preserveAspectRatio="xMidYMid meet" filter="url(#mono2)" visibility="hidden"/>
+      <g id="txt" filter="url(#raise)" font-family="'Barlow Condensed',sans-serif" font-weight="800"></g>
+      <text x="-74" y="-44" font-family="Barlow,sans-serif" font-size="4" fill="#9ea2a6">Actual shape · 138 × 88 mm · 22 mm thick</text>
+    </svg>
+    <div class="price"><div><div class="big" id="each">$10.00</div><small>per hook</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot">Total $0</div><small id="totnote">before shipping</small></div></div>
+    <div id="brk" style="padding:6px 20px 0;color:#b9bcc0;font-size:14px"></div>
+    <div class="chips" id="chips"></div>
+    <button type="button" class="linkbtn" id="exbtn" style="color:#c3c5c8;margin:6px 20px 0">See an example: LAYER3D logo</button>
+  </section>
+
+  <div class="controls">
+    <div class="card">
+      <h2>1. Hook colour <span>included</span></h2>
+      <div class="sw" id="swHook"></div>
+      <div class="swname" id="hookName"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Text <span>+$0.50</span></h2>
+      <p class="hint">Engraved into the long arm. Pick a different colour to have it printed in colour for +$0.50. Short text sits centred over the hook; longer text uses the whole arm.</p>
+      <div class="seg">
+        <label><input type="radio" name="tmode" value="none" checked> No text</label>
+        <label><input type="radio" name="tmode" value="custom"> Add text</label>
+      </div>
+      <div id="tfields" hidden>
+        <label class="f" for="t1">Your text <span class="hint" id="c1"></span></label>
+        <input type="text" id="t1" maxlength="26" placeholder="e.g. SMITH WELDING">
+        <label class="f">Text colour <span class="hint">(hook colour = engraved)</span></label>
+        <div class="sw" id="swText"></div>
+        <div class="swname" id="textName"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Company logo <span>+$1.00</span></h2>
+      <p class="hint">Upload your logo and we'll size it as big as it fits on the arm. Engraved in the hook colour, or printed in colour: one colour is included, and each extra colour is +$0.50. There's a one-time $50 design charge for a new logo. The preview is a rough guide: we'll email you a proof of your design before anything prints.</p>
+      <label class="drop" id="drop"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lthumb" alt="" hidden><span id="ltext"><b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span></span></label>
+      <button class="linkbtn" id="lclear" hidden>Remove logo</button>
+      <label class="check"><input type="checkbox" id="lrepeat"> I've ordered with this logo before (skip the $50 design charge)</label>
+      <div id="lfields" hidden>
+        <label class="f">Logo colours</label>
+        <div class="seg">
+          <label><input type="radio" name="lmode" value="one" checked> Engraved or one colour</label>
+          <label><input type="radio" name="lmode" value="full"> Its own colours</label>
+        </div>
+        <div id="lone">
+          <label class="f">Logo colour <span class="hint">(hook colour = engraved)</span></label>
+          <div class="sw" id="swLogo"></div>
+          <div class="swname" id="logoName"></div>
+        </div>
+        <div id="lfull" hidden>
+          <label class="f" for="ln">How many colours are in your logo?</label>
+          <select id="ln"><option value="2">2 colours</option><option value="3">3 colours</option><option value="4">4 colours</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Quantity and delivery</h2>
+      <p class="hint">Every hook comes with the removable bushing, so it fits newer Chevys and everything else.</p>
+      <label class="f" for="q">How many hooks?</label>
+      <div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><input type="number" id="q" min="1" max="500" value="1" inputmode="numeric"><button type="button" id="qp" aria-label="One more">+</button></div>
+      <label class="f">Delivery</label>
+      <div class="seg">
+        <label><input type="radio" name="ship" value="pickup" checked> Pick up in Estevan</label>
+        <label><input type="radio" name="ship" value="ship"> Ship to me</label>
+      </div>
+      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST)</label>
+    </div>
+  </div>
+</div>
+</main>
+
+<style>
+.builds h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in;aspect-ratio:4/3}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.shot:focus-visible,.use:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
+.gal figcaption{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.gal b{font:700 20px "Barlow Condensed",sans-serif}
+.gal span{color:var(--mute);font-size:14px}
+.use{margin-top:auto;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.use:hover{border-color:var(--vis)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.lb.on{display:flex}
+.lb img{max-height:88vh;max-width:100%;border-radius:10px}
+.lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font:700 22px Barlow,sans-serif;cursor:pointer}
+</style>
+<section class="band builds">
+  <div class="wrap">
+    <h2>Hooks we've made</h2>
+    <p class="hint" style="font-size:16px">Tap a photo to see it bigger, or start from that design.</p>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+<form name="hook-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="order_ref"><input name="name"><input name="company"><input name="email"><input name="phone">
+  <textarea name="order"></textarea><textarea name="notes"></textarea>
+  <input type="file" name="logo">
+</form>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbimg" alt=""><button type="button" id="lbx" aria-label="Close">×</button></div>
+
+<style>
+.ticket{background:var(--panel);border-top:1px solid var(--line)}
+.ticket h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:700 18px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--ink);color:var(--ink);background:none}
+.btn.go{background:var(--vis);color:var(--vis-ink);border-color:var(--vis)}
+.msg{margin-top:12px;font-size:15px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;padding-top:0}
+@media(max-width:760px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ticket">
+  <div class="wrap">
+    <h2>Your order</h2>
+    <div class="tgrid">
+      <div>
+        <table><tbody id="lines"></tbody></table>
+        <p class="hint" style="margin-top:10px">This is an estimate. We'll email you a proof of your design and confirm the final price and timing before anything prints.</p>
+      </div>
+      <form id="of" novalidate>
+        <div class="row2">
+          <div><label class="f" for="nm">Name</label><input type="text" id="nm" autocomplete="name"></div>
+          <div><label class="f" for="co">Company (optional)</label><input type="text" id="co" autocomplete="organization"></div>
+          <div><label class="f" for="em">Email</label><input type="email" id="em" autocomplete="email"></div>
+          <div><label class="f" for="ph">Phone</label><input type="tel" id="ph" autocomplete="tel"></div>
+        </div>
+        <label class="f" for="nt">Anything else?</label>
+        <textarea id="nt" placeholder="Rush date, mixed colours, shipping address…"></textarea>
+        <div class="btns">
+          <button type="button" class="btn go" id="send" hidden>Order and pay by card</button>
+          <a class="btn go" id="mail" href="#">Email my order</a>
+          <button type="button" class="btn" id="copy">Copy order details</button>
+        </div>
+        <p class="msg" id="msg">Orders go to <b>layer3dsask@gmail.com</b>. If the email button doesn't open your mail app, copy the details and send them there or through Facebook Messenger.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<footer class="band foot"><div class="wrap">Layer3D · 3D printed in Estevan, Saskatchewan · <a href="https://layer3dsask.square.site/" style="color:inherit">layer3dsask.square.site</a> · <a href="https://layer3d-pumpjacks.netlify.app" style="color:inherit">Build a desk pumpjack</a></div></footer>
+
+<script>
+{
+const COLORS=[["Black","#1d1d1f"],["White","#efefeb"],["Grey","#8a8e93"],["Red","#c8202f"],["Orange","#ec6a12"],["Safety yellow","#f2c300"],["Lime green","#8cd61e"],["Light green","#5fc46a"],["Dark green","#1f6b34"],["Light blue","#5aaee8"],["Dark blue","#1b3f8f"],["Purple","#6b3fa0"],["Pink","#f06aa8"]];
+const P={base:10.6,text:.5,logo:1,color:.5,setup:50,pst:.06};
+const TIERS=[[12,25],[20,30],[40,35],[75,40]];
+/* Arm strip on the real hook, in mm (preview coordinates) */
+const ARM={left:-42,right:46,hookC:16.9,mid:-1.25,h:10.1,fs:10,gap:2.5};
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+let S={hook:0,tc:0,lc:0,lmode:"one",ln:2,example:false,tmode:"none",t1:"",q:1,ship:"pickup",sk:true,repeat:false,nm:"",co:"",em:"",ph:"",nt:""};
+let logo=null,logoName="",logoAR=1,logoFile=null;
+const EX_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI2MiAzNDEgMTAzMSAyNjgiPjxwYXRoIGZpbGw9IiMwMDAiIGQ9Im0gMzIxLjUsNjAzLjg4NzIxIGMgLTE3Ljk5OTgzLC0xLjIyNTU3IC0zMi45MTI0NSwtNy4yNTcyNSAtNDMsLTE3LjM5MjEzIC05LjQxMzE2LC05LjQ1NzMzIC0xMi41LC0xNy42ODc0MyAtMTIuNSwtMzMuMzI3MzUgdiAtNy41NTkyOSBsIDIuODIxNTgsNC40NDU3OCBjIDcuMDA1MDUsMTEuMDM3NCAyMi4zMzQzOSwyMC4zNjA1NCAzOS45MDc1NCwyNC4yNzEzMyBMIDMxOC41LDU3Ni41IEggNzU2IGMgNDEzLjU5MzksMCA0MzguMTA5LC0wLjA5NjcgNDQ4LjY0NDQsLTEuNzY5MDQgMzguNjA2NCwtNi4xMjgzMSA2OC40MTI0LC0yMi44MzUzOSA4MS4wOTM3LC00NS40NTUxNCBsIDMuMjM4MSwtNS43NzU4MiAwLjAxMiwxMC4xNDQ2NiBjIDAuMDEzLDExLjM3NzAyIC0xLjk1NTcsMTkuMzcyNDEgLTYuODYzOCwyNy44NzA1MiAtOS4yMDE3LDE1LjkzMjIxIC0yOS40MjAyLDI5LjM2MTQzIC01NS4wMzU1LDM2LjU1NDg3IC0yMy4zMjk5LDYuNTUxNiA5LjQzOSw2LjEwOTc3IC00NjUuNTg4OCw2LjI3NzY0IC0yMzcuMDUsMC4wODM4IC00MzUuMDUsLTAuMTIzNDUgLTQ0MCwtMC40NjA0OCB6IE0gMzEyLDU2MS4wNDA3MiBjIC0xNS40MjY5NSwtMy4zMDA1NyAtMjMuNTIxNTksLTcuNTQwNTEgLTMyLjI4MTcsLTE2LjkwOTAyIC03LjE1OTMsLTcuNjU2NTIgLTEwLjY4NDA0LC0xNy40NjY5NiAtOS4xNzE3OSwtMjUuNTI3OTIgbCAwLjY4MTk1LC0zLjYzNTEgMi44NTA2MSw0LjQ5NDk1IGMgMy42NDMzOSw1Ljc0NTAyIDE0LjU2NjM3LDEzLjc5MDY3IDIyLjkyMDkzLDE2Ljg4MzA4IDE0LjcxNzQyLDUuNDQ3NjIgLTcuNDQyODgsNS4xNTMyOSAzODgsNS4xNTMyOSBoIDM2Ni41IGwgMTEuNzU0NywtMy4xODI1IGMgMTkuOTUwOSwtNS40MDE1NCAzMy44MzExLC0xMy4zMTQ1NiA0NS45NDc0LC0yNi4xOTQyOSA4LjAzMTUsLTguNTM3NDYgMTIuOTEwNywtMTYuNzMyNTMgMTYuNDMyMSwtMjcuNTk4OTYgbCAyLjI3NjMsLTcuMDI0MjUgMC4wNDUsOC4xMzgxMyBjIDAuMDg2LDE1LjYwMzA0IC02Ljk3NTMsMzMuMTIwNDMgLTE4LjYxOTksNDYuMTkyODUgLTEzLjU4OTEsMTUuMjU1NDMgLTMyLjIxMTIsMjQuOTg4OTggLTU2LjgxNDksMjkuNjk2NDUgLTYuNjkzNywxLjI4MDcxIC01NC44ODMyLDEuNDYzNCAtMzY5Ljg1ODQ3LDEuNDAyMjEgQyAzMzYuNDc3LDU2Mi44NjIzOCAzMjAuMTI1MDIsNTYyLjc3OTA1IDMxMiw1NjEuMDQwNzIgWiBtIDc3OC4wMzQ3LC0yLjc2NzU2IGMgOS43MzY4LC00Ljg3NDM0IDEyLjYxMjcsLTYuODA0NTUgMTkuMjIyMywtMTIuOTAxMjUgbCAzLjc1NywtMy40NjU0OCAzNS43NDMsLTAuNDQ5ODggYyAxOS42NTg3LC0wLjI0NzQ0IDQwLjQ2OCwtMC45NDc3MiA0Ni4yNDMsLTEuNTU2MTkgNDAuMjk0MywtNC4yNDU1NCA3MS43MzY3LC0yMy4xMTMyOSA4NS41NDgyLC01MS4zMzUyNyA1LjExNTksLTEwLjQ1MzY5IDUuOTgxNiwtOS45MTMzMiA1LjIxNzYsMy4yNTY4NyAtMC45MDQ4LDE1LjU5NjM1IC02LjgzNzYsMjguMTAyOTcgLTE5LjEyMjEsNDAuMzEwNjIgLTE0Ljc5ODcsMTQuNzA2MDQgLTMxLjMxMDEsMjIuMzY1MjUgLTYxLjY0MzcsMjguNTk0OTUgLTYuMTA0NCwxLjI1MzY5IC0xOC4zODU1LDEuNjEyNzMgLTY2LDEuOTI5NTQgbCAtNTguNSwwLjM4OTI0IHogTSAzMTUuMTU2MjgsNTI2LjkyMzU0IGMgLTIxLjkwNTQ5LC0yLjg0MTM5IC0zOC4xMjM0LC0xNi43MzQwNyAtMzguMTUwNywtMzIuNjgwODkgLTAuMDA2LC0zLjY0Mjk5IDIuODczNzMsLTE2Ljk4OTAzIDEyLjk5OTg5LC02MC4yNDI2NSAxMC44MzY1NiwtNDYuMjg4MDQgMTguNzIwNzksLTgwLjIwNTEgMTkuNDY4MiwtODMuNzUgbCAwLjY4NTI0LC0zLjI1IGggMjYuNDIwNTUgYyAxOS44ODM0LDAgMjYuNDIwNTQsMC4yOTY5MyAyNi40MjA1NCwxLjIwMDA2IDAsMC42NjAwNCAtNS4xNzUsMjcuNjY2ODkgLTExLjUsNjAuMDE1MjMgLTYuMzI1LDMyLjM0ODM1IC0xMS41LDU5LjAzMzMyIC0xMS41LDU5LjI5OTk0IDAsMC4yNjY2MiAxMi4zNzUsMC40ODQ3NyAyNy41LDAuNDg0NzcgMTUuMTI1LDAgMjcuNSwwLjI2MzI0IDI3LjUsMC41ODQ5NyAwLDAuMzIxNzMgLTQuNjEyNSw2LjQ1ODIxIC0xMC4yNSwxMy42MzY2MyAtNS42Mzc1LDcuMTc4NDEgLTEwLjEyMDU3LDEzLjMyNzY3IC05Ljk2MjM3LDEzLjY2NTAzIDAuMTU4MiwwLjMzNzM1IDEuOTE4OTgsMi42MzgzNyAzLjkxMjg0LDUuMTEzMzcgbCAzLjYyNTIxLDQuNSBoIDI0Ljg2MzU1IDI0Ljg2MzU0IGwgMi42NTQ0NiwzLjUgYyAxLjQ1OTk1LDEuOTI1IDUuOTQ4MDgsNi44NDIzNCA5Ljk3MzYxLDEwLjkyNzQyIDQuMDI1NTQsNC4wODUwOCA3LjMxOTE2LDcuNTcyNTggNy4zMTkxNiw3Ljc1IDAsMC43MjY3NyAtMTMwLjk5MjIxLDAuMDA1IC0xMzYuODQzNzIsLTAuNzUzODggeiBNIDQ2MC4yMzI4NCw1MTcuNDM5MzYgNDQ3Ljk2NTY3LDUwNyBoIDQuNTA5NDUgYyA1LjI4NjkzLDAgNy40OTY4LC0yLjAwMTY4IDE0LjEzOTE1LC0xMi44MDcxMiBMIDQ3MC43Mjg1NSw0ODcuNSBoIDIwLjMwMTE4IDIwLjMwMTE5IGwgNC4xNTM1LDEwLjUgYyAyLjI4NDQyLDUuNzc1IDQuOTI4NzUsMTEuOTc2NDggNS44NzYyOSwxMy43ODEwNyBsIDEuNzIyNzksMy4yODEwNyA3MS4xNzc0NywtMC4wOTU3IDcxLjE3NzQ4LC0wLjA5NTcgMS4yMDc1NSwtNC42ODUzOCBjIDAuNjkxMzYsLTIuNjgyNTUgMS41MTcyMSwtMTYuNTQ3NDcgMS45MzE5NywtMzIuNDM1MzcgMC42Mzc4OSwtMjQuNDM1MzggMC45MTUzOSwtMjcuNzU0NzUgMi4zMjMyMywtMjcuNzg5NzUgMC44NzkzNCwtMC4wMjE5IDUuNzU2MzYsMS4yMTU2NCAxMC44Mzc4MiwyLjc1IGwgOS4yMzkwMiwyLjc4OTc1IDAuMDExLDI1LjYwMDc4IGMgMC4wMTE4LDI3LjUxNzE3IDAuNTY1MDEsMzEuMzk4OTcgNC42OTg4LDMyLjk3MDYzIDEuNDQ0MTcsMC41NDkwNyA0My40NzYyMSwwLjkyODU5IDEwMi44NDIxLDAuOTI4NTkgaCAxMDAuMzk5NzEgbCAxLjEwNjI2LC0yLjA2NzA1IGMgMC43NjE4MywtMS40MjM1IDAuODg0OTUsLTYuNzE2MjggMC4zOTU0NCwtMTcgQyA5MDAuMDQwMzksNDg3LjcxOTgzIDkwMC4wMTg5Nyw0ODEgOTAwLjM4MzczLDQ4MSBjIDAuMzY0NzcsMCA0Ljg2MjU5LDMuMzQzMTYgOS45OTUxNiw3LjQyOTI0IDE1Ljg2MTE3LDEyLjYyNzIxIDQyLjU5NjMyLDI5LjQ5ODkgNTcuOTkxODYsMzYuNTk2NzggbCA2LjEyOTI1LDIuODI1OCAtMjUxLDAuMDEzNSAtMjUxLDAuMDEzNSB6IG0gNTUxLjM2NDI2LDkuMDA5NTcgQyA5OTkuOTc1MjMsNTI0LjI2ODQ4IDk4Ny4xNjc1NCw1MTkuNzE0MDYgOTcyLjUsNTEyLjU0NTk5IDk0NC4zODUxMyw0OTguODA2MTcgOTI3LjA2MzA2LDQ4Ni41OTEzIDkwMi43ODI2NSw0NjMuMzgzOTMgODkzLjkzMDI2LDQ1NC45MjI3NyA4ODYuMjM4OTgsNDQ4IDg4NS42OTA5MSw0NDggYyAtMC42NDE1NiwwIC0wLjc2NDM0LDQuMDA3MDQgLTAuMzQ0NzEsMTEuMjUgMC4zNTg0Nyw2LjE4NzUgMC45NDIyNywxOC4yMjUgMS4yOTczMywyNi43NSBsIDAuNjQ1NTUsMTUuNSAtMTYuMzk0NTQsLTAuMDE0MiBjIC05LjAxNywtMC4wMDggLTIxLjE2NDAzLC0wLjEyMDMgLTI2Ljk5MzQxLC0wLjI1IEwgODMzLjMwMjI3LDUwMSA4MzIuNjQ2MTcsNDg1Ljc1IEMgODMxLjAxNTE0LDQ0Ny44Mzk0MSA4MjguMDkyOTgsMzcxLjIzNjYzIDgyNy44MTEwNCwzNTkgTCA4MjcuNSwzNDUuNSBsIDQ2LjUsMC4wMTc4IGMgNDEuMDYzNDIsMC4wMTU3IDQ3LjMxMDg2LDAuMjIzNjggNTMuNDM1MzksMS43Nzg2IDExLjM1NDczLDIuODgyOCAxOS4yMDU5Nyw3LjMzOTQ3IDI3LjY1MTk0LDE1LjY5NjMyIDYuMjc3NDcsNi4yMTEyMiA4LjEyMzQ4LDguODA5NTUgMTAuNjkyOTIsMTUuMDUwNjMgNS45MTYzMiwxNC4zNzA1NSA2LjE4MDUxLDMyLjI4ODg1IDAuNjQzODksNDMuNjcxMDggLTQuMjc1ODEsOC43OTAyNCAtMTEuMDc2MTMsMTMuNTQwMjMgLTI2LjkyNDE0LDE4LjgwNjM2IC0xLjkxMjQ2LDAuNjM1NDkgLTEuODkxMDgsMC43MzcxMiAwLjQ4ODU1LDIuMzIxODkgNi4yMzQ0NSw0LjE1MiAzMC41NTMzNCwyMi42OTQ4NSAzMC45MDkxOCwyMy41Njc4OCAwLjc4MTg3LDEuOTE4MjcgNS4wMzgwMiw1LjU4OTQzIDYuNDgwMDksNS41ODk0MyAwLjgwNzgsMCAyLjgwNTcyLC0xLjEyNSA0LjQzOTgxLC0yLjUgMi43OTM1LC0yLjM1MDU4IDMuNjQ5OCwtMi40OTgxMSAxNC4zMjY3MywtMi40NjgzOSBsIDExLjM1NTY0LDAuMDMxNiAyLjc0NDQsNC41MjExMyBjIDMuMTUyMyw1LjE5MzI5IDkuNjE3MSw4LjcxODUgMTkuMjU2MiwxMC41MDAzOSAxMC40NzQ4LDEuOTM2MzcgMjUuOTM3NiwtMi41MjU5OCAyOS45NDQ3LC04LjY0MTY0IDIuNjY3OSwtNC4wNzE3NCAzLjgyMzcsLTEwLjczMDI5IDIuNjMxMywtMTUuMTU4NyAtMi41MzYzLC05LjQxODg2IC04LjgwNjgsLTEyLjkwMTIzIC0yNS45MTE5LC0xNC4zOTAzIC02LjQxNTYsLTAuNTU4NTEgLTEzLjA5OTEsLTEuNDYzNzggLTE0Ljg1MjIsLTIuMDExNzEgLTcuNjgzNCwtMi40MDE0MiAtMTIuNjI0MSwtOS43ODM4NiAtMTIuNjM3LC0xOC44ODIzOSAtMC4wMTUsLTEwLjUwNDY3IDMuMzIxOCwtMTQuMjcyNTUgMjcuMjMxMSwtMzAuNzUgNi44NzM0LC00LjczNjk1IDkuODM5NCwtNy4yOTU5MyA4LjU1NjcsLTcuMzgyNSAtMS4wNzk4LC0wLjA3MjkgLTE1LjgyMTcsLTAuNDEwMzcgLTMyLjc1OTcsLTAuNzUgbCAtMzAuNzk2NDUsLTAuNjE3NSAtMi40NDA2MSwtNi45ODkzNiBjIC0zLjc5OTMsLTEwLjg4MDM2IC0xMS44Nzc0MywtMjEuODA0MTUgLTIwLjQ5MDE4LC0yNy43MDgxOSAtMi4zNDAwOCwtMS42MDQxMiAxLjUwMjI5LC0xLjcwMDQzIDY5LjgxOTE0LC0xLjc1IGwgNzIuMjk1NCwtMC4wNTI1IDIuMzY1NywyLjM2NTcxIGMgNC45NTgyLDQuOTU4MjEgNy4wMDc2LDEwLjUzOTgzIDcuMDI1MywxOS4xMzQyOSAwLjAzNSwxNy4wMzQxMSAtOC4zOTc1LDI3LjA3NDIgLTMzLjAyNywzOS4zMjI3OCBsIC05LjczMTUsNC44Mzk1OSA3LjM4ODMsMS43NDU5IGMgMTcuNDY0Miw0LjEyNjkgMzMuNDY0OSwxNS41Mzk3NiAzOS4zODQzLDI4LjA5MTczIDMuNjg1MSw3LjgxNDEgNC42MzczLDIyLjQ1NjY2IDIuMTE0LDMyLjUwNjM0IC00LjU5MDIsMTguMjgxODcgLTE3LjM2NTksMzMuODU4NzggLTM0Ljc4MTcsNDIuNDA4MDUgLTE1LjIwODcsNy40NjU4MiAtMjUuMzA0Niw5Ljc1NTkxIC00NC44MjgzLDEwLjE2ODU0IC0xMS42ODA1LDAuMjQ2ODYgLTE4LjgwODQsLTAuMDg0NCAtMjQuNDAyOSwtMS4xMzQgeiBNIDkxMS4wMTUyMyw0MTQuNzUgYyA2LjE3MTkxLC0zLjEyODM1IDguNDk5MjUsLTcuNDg0MTQgOC40MzEyMywtMTUuNzc5NjggLTAuMDY4NiwtOC4zNjcyNCAtMy4xNTgwMywtMTQuMzcxMjMgLTguOTQ2NDYsLTE3LjM4NjYgLTMuMzczMzIsLTEuNzU3MjYgLTYuMTczNzgsLTIuMTM1MDcgLTE3Ljg3NDgyLC0yLjQxMTQ4IGwgLTEzLjg3NDgzLC0wLjMyNzc2IDAuNjA1ODMsNi4zMjc3NiBjIDAuMzMzMjEsMy40ODAyNyAwLjg1NjYsMTAuMTUyNzYgMS4xNjMxLDE0LjgyNzc2IDAuMzA2NDksNC42NzUgMC43OTI2MSwxMC40MTI1IDEuMDgwMjYsMTIuNzUgbCAwLjUyMzAxLDQuMjUgaCAxMi4yMjY4MyBjIDEwLjY5Nzc2LDAgMTIuNzgxOTgsLTAuMjgxMzggMTYuNjY1ODUsLTIuMjUgeiBtIDIxMy4xMTg2NywxMTIuNjE1NDcgYyAwLjIwNzcsLTAuNDc2MDEgMS42MDcsLTMuMjAyMTEgMy4xMDk2LC02LjA1OCAzLjg4ODQsLTcuMzkwNTkgNy42NTkyLC0yMS4xOTMwMiA4LjM5MTEsLTMwLjcxNDk0IDEuNzI4NywtMjIuNDkwMTMgLTYuMDQ2OSwtNTAuNjU2MjUgLTE3LjczMjEsLTY0LjIzMTgyIC01LjA0NzUsLTUuODY0MDYgLTE0LjE5NDgsLTEyLjk0MDY2IC0xOC42NTI1LC0xNC40Mjk5OCAtNC4wOTM1LC0xLjM2NzY2IC00LjA4NSwtMi4xNjIxNCAwLjA0NCwtNC4xMzEzMyA1LjEwNTIsLTIuNDM0NTEgMTQuMDA5OSwtMTEuMTAyNDUgMTYuOTA5NiwtMTYuNDYwMDQgNC4zMjg1LC03Ljk5NzM3IDYuMDQwMywtMTUuNTI5OTUgNS42MDk5LC0yNC42ODQ3OCAtMC4zNjMxLC03LjcyMTg1IC0wLjc2MjEsLTkuMDY4NzEgLTUuNjMyNiwtMTkuMDEzNjQgLTAuMjMzLC0wLjQ3NTU5IDE2LjI2MDQsLTAuNjI5MjkgMzYuOTQ4OSwtMC4zNDQzMiA0MC4xMiwwLjU1MjYxIDQ2LjY2OTYsMS4yMTc5NyA2Mi4zNjk3LDYuMzM1OTggNC40LDEuNDM0MzMgMTAuMjUsMy43MzUxNiAxMyw1LjExMjk2IDE0LjcwMDIsNy4zNjUgMjkuNjYwNiwyMC45NDIwOCAzNy4zNjQzLDMzLjkwOTM0IDEzLjkwNTEsMjMuNDA1ODQgMTYuOTk4LDU0LjcwNDE1IDcuODY0Niw3OS41ODY2NSAtNy4xNjg0LDE5LjUyOTIzIC0yNC4wMzIxLDM2LjY0Mzg2IC00NC41NDQxLDQ1LjIwNjggLTE5LjQyODQsOC4xMTA2MSAtMjkuODcyLDkuNjE3NSAtNzEuMDU2NiwxMC4yNTI1NyAtMTkuMjA1OSwwLjI5NjE1IC0zNC4yMDUzLDAuMTQ4MTQgLTMzLjk5NDMsLTAuMzM1NDUgeiBtIDcyLjE4NjUsLTYwLjg2MDcxIGMgMTYuODY1NiwtNC4zOTI5MiAyNi4yNjczLC0xNS40ODM0MSAyNy4zODk0LC0zMi4zMDkzNiAxLjIzNTYsLTE4LjUyNjQzIC02LjI2MzcsLTM0LjU3NTMxIC0xOS44ODcsLTQyLjU1OTExIC03LjUxNzUsLTQuNDA1NTIgLTE1Ljc0MTYsLTUuOTQzNTIgLTMyLjMyMjgsLTYuMDQ0NzMgbCAtMTUsLTAuMDkxNiAwLjA0MywzLjUgYyAwLjA3NSw2LjA3MjEgMy41MDE4LDY4LjI1NjY1IDQuMDYzNiw3My43NSBsIDAuNTM2OCw1LjI1IGggMTQuNzE4IGMgOS44MzU2LDAgMTYuNjIyMiwtMC40OTYwMSAyMC40NTg1LC0xLjQ5NTI0IHogTSA3MDcuNzUsNTAxLjE4MzU4IDcwNSw1MDAuODY3MTYgdiAtNjUuODc0NTcgYyAwLC00NC42ODc2IC0wLjMzNTc3LC02Ni4wODIwNyAtMS4wNDM5OCwtNjYuNTE5NzcgLTIuNDY1MzksLTEuNTIzNyAtNi40NDAzNiwzLjY1ODc4IC0xOC4xOTI5OCwyMy43MTk2MyBDIDY3OC44OTczOSw0MDMuOTExNiA2NjkuNDM0NjIsNDIwLjAyNSA2NjQuNzM0NjYsNDI4IGwgLTguNTQ1MzgsMTQuNSAtMS4wNzE0MSwyNy43Mjg3NCBjIC0wLjU4OTI4LDE1LjI1MDggLTAuODA4NzMsMjguNDEzMyAtMC40ODc2NiwyOS4yNSBDIDY1NS4xNDQyNSw1MDAuODE4MjkgNjUxLjg0MDcyLDUwMSA2MjYuOTczMyw1MDEgaCAtMjguMjQwNjggbCAwLjcwNTUxLC0xNi43NSBjIDAuMzg4MDIsLTkuMjEyNSAxLjA5NzYzLC0yMi4wODMyIDEuNTc2OSwtMjguNjAxNTUgbCAwLjg3MTQxLC0xMS44NTE1NiAtNy4zMDU2OSwtMTMuMTQ4NDQgQyA1NzUuNjEyOCwzOTYuNTEwNzggNTY1LjEyNjUzLDM3OC4yNjk2NSA1NTIuNTk5NzYsMzU3LjYyMTQyIDU0OC45Njk4OSwzNTEuNjM4MjEgNTQ2LDM0Ni4zNTA3MSA1NDYsMzQ1Ljg3MTQyIDU0NiwzNDUuMzkyMTQgNTU4LjU0NDksMzQ1IDU3My44Nzc1NiwzNDUgYyAyMS4xMDQ0NywwIDI4LjExOTQsMC4zMDM3IDI4Ljg3Mjk5LDEuMjUgMC41NDc1LDAuNjg3NSA0LjE1OTU0LDggOC4wMjY3NiwxNi4yNSAzLjg2NzIyLDguMjUgOS41NzU1MSwyMC4zMDg1NCAxMi42ODUwOSwyNi43OTY3NiBsIDUuNjUzNzgsMTEuNzk2NzUgMTIuNTQ3NTgsLTI0Ljc5Njc1IGMgNi45MDExNiwtMTMuNjM4MjIgMTMuNDM2NzIsLTI2LjI1OTI2IDE0LjUyMzQ3LC0yOC4wNDY3NiBsIDEuOTc1ODksLTMuMjUgaCA3Ny43NjU2NSA3Ny43NjU2NSBsIDAuNjQ4MjQsMTEuMjUgYyAwLjM1NjU0LDYuMTg3NSAwLjY1MDI5LDE0LjA1NTYgMC42NTI3OSwxNy40ODQ2NiBsIDAuMDA1LDYuMjM0NjcgLTI4Ljc1LDAuMjY1MzMgLTI4Ljc1LDAuMjY1MzQgLTAuMjgyNjcsMTEuODU4MTcgYyAtMC4xODgwMyw3Ljg4NzggMC4xMDQwOSwxMi4zMjQxOSAwLjg3MjQ0LDEzLjI1IDAuOTMyMSwxLjEyMzExIDYuMTIyMzksMS4zOTE4MyAyNi44ODI5MywxLjM5MTgzIGggMjUuNzI3ODEgbCAwLjY0OTc1LDkuMTUzNjIgYyAwLjM1NzM2LDUuMDM0NSAwLjY0OTc0LDEyLjIzNDUgMC42NDk3NCwxNiBWIDQzOSBoIC0yNyAtMjcgdiAxMi40NjQ4MiBjIDAsMTEuMzAwMTQgMC4xODA3MywxMi41NjE1NCAxLjkzNDI2LDEzLjUgQyA3NjEuMTM1MSw0NjUuNjA3NDkgNzcyLjQ1NDU5LDQ2NiA3ODkuNzg3NTIsNDY2IGggMjcuOTE5MDEgbCAwLjY0NjczLDcuNjUwODggQyA4MTguNzA4OTcsNDc3Ljg1ODg2IDgxOSw0ODUuODcwOSA4MTksNDkxLjQ1NTQyIHYgMTAuMTUzNjYgbCAtNTQuMjUsLTAuMDU0NSBjIC0yOS44Mzc1LC0wLjAzIC01NS40ODc1LC0wLjE5NjkzIC01NywtMC4zNzA5NiB6IG0gLTE3OC4wODY4NiwtMy4zNDEzMiBjIC0wLjYzOTczLC0xLjczNjc2IC0yLjk2NDg5LC03LjY5OTI2IC01LjE2NzAyLC0xMy4yNSBMIDUyMC40OTIyNCw0NzQuNSBoIC0yOC40NDk4NiAtMjguNDQ5ODUgbCAtNi4wNDYyNiwxMC4zMzY5NSAtNi4wNDYyNywxMC4zMzY5NCAtMTcsLTAuODM2MDMgYyAtOS4zNSwtMC40NTk4MiAtMjIuNjk0OTksLTAuODM2NDUgLTI5LjY1NTUzLC0wLjgzNjk1IC04LjE1ODE2LC01LjllLTQgLTEyLjQ0ODY5LC0wLjM1NjI4IC0xMi4wNzM0NywtMS4wMDA5MSAwLjMyMDE0LC0wLjU1IDIuNDUzODIsLTMuNDc1IDQuNzQxNTIsLTYuNSAyLjI4NzcsLTMuMDI1IDUuODYyOTYsLTguMTgxNzUgNy45NDUwMywtMTEuNDU5NDUgNC4zMjA1LC02LjgwMTU1IDI3Ljc2MDgxLC01Mi4wMTE3NyA0OS42NDg3MywtOTUuNzU5NCAxMC44NTA3OCwtMjEuNjg3NTcgMTUuNjAyODMsLTMwLjIwMDIgMTcuNTg0NDMsLTMxLjUgMi4zOTM1OSwtMS41NzAwNSA1Ljc0MzIxLC0xLjgxNDQyIDI4LjI2MjM1LC0yLjA2MTg2IDMyLjE4MTgxLC0wLjM1MzYxIDI5Ljk3MzIyLC0xLjMyMzg1IDM2LjI1Nzc1LDE1LjkyODE1IDIuNDc0ODgsNi43OTM5MSAxMS41MjU1OCwzMy4yNzc1NiAyMC4xMTI2Niw1OC44NTI1NiA4LjU4NzA4LDI1LjU3NSAxOC43MDA2OCw1NC4yNjI1IDIyLjQ3NDY3LDYzLjc1IGwgNi44NjE4LDE3LjI1IGggLTI3LjkxNjgzIC0yNy45MTY4NCB6IG0gLTE5LjI0MTcsLTU4LjcxNTE1IGMgMC4yOTY3MSwtMC40ODAwOSAtMS4yMjkxMiwtNy45MDczNSAtMy4zOTA3NCwtMTYuNTA1MDIgLTIuMTYxNjMsLTguNTk3NjcgLTQuNjg3MzgsLTE5LjQ0NDYyIC01LjYxMjc5LC0yNC4xMDQzNCAtMC45MjU0MSwtNC42NTk3MiAtMi4wMzg2MSwtOC4yNTIxNyAtMi40NzM3OCwtNy45ODMyMiAtMC40MzUxNiwwLjI2ODk1IC0xLjU3MzYzLDIuODQ2MiAtMi41Mjk5Myw1LjcyNzIzIC0xLjc5NTc2LDUuNDEwMDcgLTguNTcxODQsMjEuNDgyNzEgLTE0LjcxODk1LDM0LjkxMjgzIC0xLjkzMiw0LjIyMTAzIC0zLjI1MzgsNy45MzM1MyAtMi45MzczMyw4LjI1IDAuOTM3NjIsMC45Mzc2MiAzMS4wNzUxOCwwLjY1NDQ3IDMxLjY2MzUyLC0wLjI5NzQ4IHoiLz48L3N2Zz4=",EX_AR=3.847;
+try{Object.assign(S,JSON.parse(localStorage.getItem("l3dhook3")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("l3dhook3",JSON.stringify(S))}catch(e){}};
+const money=n=>"$"+n.toFixed(2);
+
+function swatches(el,key){
+  el.innerHTML=COLORS.map((c,i)=>{const off=false;return `<button type="button" data-i="${i}" aria-label="${c[0]}" aria-pressed="${S[key]===i}" ${off?'disabled title="Same as the hook"':''} style="background:${c[1]}${off?';opacity:.25;cursor:not-allowed':''}"></button>`}).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S[key]=+b.dataset.i;S.example=false;render()};
+}
+function shipCost(q){for(const[m,c]of TIERS)if(q<=m)return c;return null}
+
+function calc(){
+  const hasText=S.tmode==="custom"&&!!S.t1.trim();
+  const hasLogo=!!logo;
+  const set=new Set();
+  if(hasText&&S.tc!==S.hook)set.add(S.tc);
+  if(hasLogo&&S.lmode==="one"&&S.lc!==S.hook)set.add(S.lc);
+  const colours=set.size+(hasLogo&&S.lmode==="full"?+S.ln:0);
+  const logoCols=hasLogo?(S.lmode==="full"?+S.ln:(S.lc!==S.hook?1:0)):0;
+  const extra=Math.max(0,colours-(logoCols>0?1:0));
+  const each=P.base+(hasText?P.text:0)+(hasLogo?P.logo:0)+extra*P.color;
+  const setup=hasLogo&&!S.repeat?P.setup:0;
+  return{hasText,hasLogo,colours,extra,each,...tot(each,setup)};
+}
+function tot(each,setup){
+  const q=Math.max(1,Math.min(500,S.q|0||1));
+  const goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=S.sk?(goods+(ship||0))*P.pst:0;
+  return{q,setup,goods,ship,pst,total:goods+(ship||0)+pst};
+}
+
+/* Logo: trim empty margins, clear a white background, measure its shape */
+function prepLogo(url){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const k=Math.min(1,900/Math.max(img.naturalWidth||300,img.naturalHeight||300));
+        const w=Math.max(1,Math.round((img.naturalWidth||300)*k)),h=Math.max(1,Math.round((img.naturalHeight||300)*k));
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        const x=cv.getContext("2d");x.drawImage(img,0,0,w,h);
+        const d=x.getImageData(0,0,w,h),p=d.data;
+        let x0=w,y0=h,x1=-1,y1=-1;
+        for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4;
+          if(p[o]>235&&p[o+1]>235&&p[o+2]>235)p[o+3]=0;
+          if(p[o+3]>30){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+        x.putImageData(d,0,0);
+        if(x1<0){res({url,ar:w/h});return}
+        const cw=x1-x0+1,ch=y1-y0+1,c2=document.createElement("canvas");c2.width=cw;c2.height=ch;
+        c2.getContext("2d").drawImage(cv,x0,y0,cw,ch,0,0,cw,ch);
+        res({url:c2.toDataURL("image/png"),ar:cw/ch});
+      }catch(e){res({url,ar:(img.naturalWidth||1)/(img.naturalHeight||1)})}
+    };
+    img.onerror=()=>res({url,ar:1});
+    img.src=url;
+  });
+}
+
+function layout(c){
+  const g=$("txt"),im=$("logo");
+  g.innerHTML="";im.setAttribute("visibility","hidden");
+  const t=c.hasText?S.t1.trim().toUpperCase():"";
+  if(!t&&!c.hasLogo)return;
+  const full=ARM.right-ARM.left, half=Math.min(ARM.hookC-ARM.left,ARM.right-ARM.hookC);
+  let el=null,tw=0;
+  if(t){
+    el=document.createElementNS(NS,"text");el.setAttribute("font-size",ARM.fs);if(S.tc===S.hook){el.setAttribute("fill","#000");el.setAttribute("fill-opacity",".42");el.setAttribute("filter","url(#engr)")}else el.setAttribute("fill",COLORS[S.tc][1]);el.textContent=t;g.appendChild(el);
+    try{tw=el.getComputedTextLength()}catch(e){tw=t.length*ARM.fs*.42}
+  }
+  let lh=c.hasLogo?ARM.h:0, lw=c.hasLogo?lh*logoAR:0;
+  if(c.hasLogo&&!t&&lw>full){lw=full;lh=full/logoAR}
+  const gap=t&&c.hasLogo?ARM.gap:0;
+  let W=lw+gap+tw, s=1, cx;
+  if(W<=2*half)cx=ARM.hookC;
+  else{cx=(ARM.left+ARM.right)/2; if(W>full)s=Math.max(.72,full/W)}
+  lw*=s;lh*=s;const fs=ARM.fs*s;let twS=tw*s;
+  const room=full-lw-gap;
+  if(twS>room){twS=room}
+  W=lw+gap+twS;
+  let x=cx-W/2;
+  if(c.hasLogo){
+    im.setAttribute("href",logo);im.setAttribute("visibility","visible");
+    im.setAttribute("x",x);im.setAttribute("width",lw);im.setAttribute("y",ARM.mid-lh/2);im.setAttribute("height",lh);
+    im.setAttribute("filter",S.lmode==="one"?"url(#mono2)":"");
+    const eng=S.lmode==="one"&&S.lc===S.hook;
+    $("flood2").setAttribute("flood-color",eng?"#000":COLORS[S.lc][1]);$("flood2").setAttribute("flood-opacity",eng?".42":"1");
+    x+=lw+gap;
+  }
+  if(el){
+    el.setAttribute("x",x);el.setAttribute("y",ARM.mid+fs*.36);el.setAttribute("font-size",fs);
+    if(twS<tw*s-.01){el.setAttribute("textLength",twS);el.setAttribute("lengthAdjust","spacingAndGlyphs")}
+  }
+}
+
+function withExample(fn){
+  if(!S.example)return fn();
+  const s0=S,l0=logo,a0=logoAR;
+  S=Object.assign({},S,{hook:0,lc:1,lmode:"one",tmode:"none",t1:"",repeat:true});logo=EX_LOGO;logoAR=EX_AR;
+  try{return fn()}finally{S=s0;logo=l0;logoAR=a0}
+}
+function render(){
+  const c=withExample(calc);S.q=c.q;
+  swatches($("swHook"),"hook");swatches($("swText"),"tc");swatches($("swLogo"),"lc");
+  $("hookName").textContent=COLORS[S.hook][0];$("textName").textContent=S.tc===S.hook?"Same as hook (engraved, no extra charge)":COLORS[S.tc][0]+" (+$0.50)";$("logoName").textContent=S.lc===S.hook?"Same as hook (engraved)":COLORS[S.lc][0]+" (included)";
+  $("hk").setAttribute("fill",COLORS[S.example?0:S.hook][1]);
+  document.querySelector(`input[name=tmode][value=${S.tmode}]`).checked=true;
+  document.querySelector(`input[name=ship][value=${S.ship}]`).checked=true;
+  document.querySelector(`input[name=lmode][value=${S.lmode}]`).checked=true;
+  $("tfields").hidden=S.tmode!=="custom";
+  $("lfields").hidden=!logo;$("lone").hidden=S.lmode!=="one";$("lfull").hidden=S.lmode!=="full";$("ln").value=S.ln;
+  ["t1","nm","co","em","ph","nt"].forEach(k=>{if($(k).value!==S[k])$(k).value=S[k]});
+  $("q").value=c.q;$("sk").checked=S.sk;$("lrepeat").checked=S.repeat;
+  $("c1").textContent=S.t1.length+"/26";
+  withExample(()=>layout(c));
+  $("exbtn").textContent=S.example?"Back to my design":"See an example: LAYER3D logo";
+  $("each").textContent=money(c.each);
+  const parts=["$10.60 hook"];
+  if(c.hasText)parts.push("text $0.50");if(c.hasLogo)parts.push("logo $1");if(c.extra)parts.push(c.extra+" extra colour"+(c.extra>1?"s":"")+" $"+(c.extra*P.color).toFixed(2));
+  $("brk").textContent=parts.join(" + ");
+  $("tot").textContent=c.ship===null?"Total: we'll quote shipping":"Total "+money(c.total);
+  $("totnote").textContent=c.q+" hook"+(c.q>1?"s":"")+(S.sk?", PST incl.":"")+(S.ship==="ship"?", shipping incl.":", pickup");
+  const chips=S.example?["Example: black hook","LAYER3D logo in white"]:[COLORS[S.hook][0]+" hook"];
+  if(!S.example){if(c.hasText)chips.push(S.tc===S.hook?"Engraved text":COLORS[S.tc][0]+" text");if(c.hasLogo)chips.push(S.lmode==="one"?(S.lc===S.hook?"Engraved logo":COLORS[S.lc][0]+" logo"):S.ln+"-colour logo")}
+  $("chips").innerHTML=chips.map(t=>`<span class="chip">${t}</span>`).join("");
+  const L=[[`Hook × ${c.q} @ ${money(c.each)}`,money(c.each*c.q)]];
+  if(c.setup)L.push(["Logo design (one time)",money(c.setup)]);
+  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",c.ship===null?"Quote":money(c.ship||0)]);
+  if(S.sk)L.push(["PST 6%",money(c.pst)]);
+  $("lines").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td>${c.ship===null?money(c.goods+c.pst)+" + ship":money(c.total)}</td></tr>`;
+  const sub=`Hook order: ${c.q} × ${COLORS[S.hook][0]}${c.hasText?" – "+S.t1.trim():""}`;
+  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(c));
+  save();
+}
+
+function summary(c){
+  c=c||calc();
+  const v=s=>(s||"").trim()||"-";
+  return [
+    "HEADREST HOOK ORDER",
+    "Hook colour: "+COLORS[S.hook][0],
+    "Text: "+(c.hasText?S.t1.trim()+" ("+(S.tc===S.hook?"engraved":COLORS[S.tc][0])+")":"none"),
+    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?(S.lc===S.hook?"engraved":COLORS[S.lc][0]):S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $50 design)"):"none"),
+    "Price per hook: "+money(c.each),
+    "Quantity: "+c.q,
+    "Delivery: "+(S.ship==="ship"?"Ship":"Pickup in Estevan"),
+    "Estimated total: "+(c.ship===null?money(c.goods+c.pst)+" + shipping quote":money(c.total)),
+    "",
+    "Name: "+v(S.nm),"Company: "+v(S.co),"Email: "+v(S.em),"Phone: "+v(S.ph),
+    "Notes: "+v(S.nt),
+    c.hasLogo?"\n(Please attach your logo file to this email.)":""
+  ].join("\n");
+}
+
+document.addEventListener("input",e=>{
+  const id=e.target.id;
+  if(["t1","nm","co","em","ph","nt"].includes(id)){S[id]=e.target.value;if(id==="t1")S.example=false;render()}
+  else if(id==="q"){S.q=parseInt(e.target.value)||1;render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.name==="tmode"){S.tmode=t.value;S.example=false;render()}
+  if(t.name==="lmode"){S.lmode=t.value;render()}
+  if(t.name==="ship"){S.ship=t.value;render()}
+  if(t.id==="ln"){S.ln=+t.value;render()}
+  if(t.id==="sk"){S.sk=t.checked;render()}
+  if(t.id==="lrepeat"){S.repeat=t.checked;render()}
+});
+$("exbtn").onclick=()=>{S.example=!S.example;render()};
+$("qm").onclick=()=>{S.q=Math.max(1,S.q-1);render()};
+$("qp").onclick=()=>{S.q=Math.min(500,S.q+1);render()};
+$("lf").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    const out=await prepLogo(r.result);
+    logo=out.url;logoAR=out.ar||1;logoName=f.name;logoFile=f;$("lthumb").src=r.result;$("lthumb").hidden=false;
+    $("ltext").innerHTML="";const b=document.createElement("b");b.textContent=f.name;
+    $("ltext").append(b,document.createElement("br"),Object.assign(document.createElement("span"),{className:"hint",textContent:"Tap to change"}));
+    $("lclear").hidden=false;S.example=false;render()};
+  r.readAsDataURL(f);
+};
+$("lclear").onclick=()=>{logo=null;logoName="";logoFile=null;$("lf").value="";$("lthumb").hidden=true;$("lclear").hidden=true;
+  $("ltext").innerHTML='<b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span>';render()};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(summary());$("msg").textContent="Copied. Paste it into an email to layer3dsask@gmail.com or a Facebook message."}
+  catch(e){$("msg").textContent="Couldn't copy automatically. Select the order above and copy it by hand."}
+};
+$("of").onsubmit=e=>e.preventDefault();
+/* On the Netlify site, orders post through Netlify Forms (form "hook-order") with the logo attached; the preview keeps the email button */
+const onSite=/netlify\.app$/.test(location.hostname)||!!document.querySelector('form[name="hook-order"] input[name="form-name"]');
+if(onSite){$("send").hidden=false;$("mail").hidden=true;$("msg").textContent="You'll pay securely by card through Square, and Square emails your receipt. We email a proof of your design before anything prints."}
+function showThanks(rec,paid){
+  const tesc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tg=document.querySelector(".ticket .tgrid");
+  document.querySelector(".ticket h2").textContent=paid?"Order paid":"Order received";
+  const steps=paid?`<li>Square has emailed your receipt to <b>${tesc(rec.email)}</b>.</li><li>We'll email a proof of your design. Once you approve it, we print and assemble your hooks.</li><li>Then it's ready to pick up in Estevan or we ship it to you.</li>`:`<li>We'll email a proof of your design to <b>${tesc(rec.email)}</b>.</li><li>Along with it you'll get a Square payment link for the final price.</li><li>Once it's paid, we print and assemble your hooks. Then it's ready to pick up in Estevan or we ship it to you.</li>`;
+  tg.innerHTML=`<div><h3 style="font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 6px">Thanks, ${tesc(rec.name.split(" ")[0])}! ${paid?"Your order is paid.":"Your order is in."}</h3><p style="margin:0 0 12px">Order number <b style="white-space:nowrap">${tesc(rec.ref)}</b>. Keep it handy if you get in touch.</p><table><tbody>${paid?rec.rows.replace("Estimated total","Total paid"):rec.rows}</tbody></table></div><div><h3 style="font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 6px">What happens next</h3><ol style="padding-left:20px;margin:0 0 12px;display:grid;gap:8px">${steps}</ol><p class="hint">Questions? Email layer3dsask@gmail.com and mention your order number.</p></div>`;
+  document.querySelector(".ticket").scrollIntoView({block:"start"});
+}
+/* back from Square checkout */
+{const qs=new URLSearchParams(location.search);if(qs.get("paid")){let rec=null;try{rec=JSON.parse(sessionStorage.getItem("l3dOrder")||"null")}catch(e){}
+  if(rec&&rec.ref===qs.get("paid")){try{sessionStorage.removeItem("l3dOrder")}catch(e){}setTimeout(()=>showThanks(rec,true),300)}
+  try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+$("send").onclick=async()=>{
+  const c=calc();
+  if(!S.nm.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.em.trim())){$("msg").textContent="Please add your name and a valid email so we can send your proof.";$(!S.nm.trim()?"nm":"em").focus();return}
+  $("send").disabled=true;$("send").textContent="Sending…";
+  try{
+    const fd=new FormData();
+    const d=new Date(),ref="HK-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+    fd.append("form-name","hook-order");fd.append("order_ref",ref);fd.append("bot-field","");
+    fd.append("name",S.nm.trim());fd.append("company",S.co.trim());fd.append("email",S.em.trim());fd.append("phone",S.ph.trim());
+    fd.append("order",summary(c));fd.append("notes",S.nt.trim());
+    if(logoFile)fd.append("logo",logoFile,logoFile.name);
+    const r=await fetch("/",{method:"POST",body:fd});
+    if(!r.ok)throw new Error(r.status);
+    const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim()};
+    /* then hand over to Square checkout for the live total; the price is recalculated on the server */
+    let url=null;
+    try{
+      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),hook:S.hook,text:c.hasText,tc:S.tc,logo:c.hasLogo,lmode:S.lmode,ln:+S.ln,lc:S.lc,repeat:S.repeat,q:c.q,ship:S.ship,sk:S.sk,summary:summary(c)})});
+      if(pr.ok){const j=await pr.json();url=j.url||null}
+    }catch(e){}
+    if(url){try{sessionStorage.setItem("l3dOrder",JSON.stringify(rec))}catch(e){}location.href=url;return}
+    showThanks(rec,false);
+  }catch(e){
+    $("send").disabled=false;$("send").textContent="Order and pay by card";
+    $("msg").textContent="That didn't go through. Please try again, or use Copy order details and email layer3dsask@gmail.com.";
+  }
+};
+const HOOKS=[
+  ["4446","Red with engraved logo","Red hook on a truck headrest",{hook:3,tmode:"none",t1:"",tc:3}],
+  ["4448","On the job","Hi-vis vest hanging off the back of the seat",{hook:3,tmode:"none",t1:"",tc:3}],
+  ["5630","Every colour","The full lineup of hook colours",null],
+  ["6926","Evolution Excavating","Black hook, engraved text",{hook:0,tmode:"custom",t1:"EVOLUTION EXCAVATING",tc:0}],
+  ["6812","Relentless","Black hook, white script lettering",{hook:0,tmode:"custom",t1:"RELENTLESS",tc:1}],
+  ["6808","TRD Pro","Black hook, red logo",{hook:0,tmode:"custom",t1:"TRD PRO",tc:3}],
+  ["6278","Jolly Giant","Black hook, yellow lettering",{hook:0,tmode:"custom",t1:"JOLLY GIANT",tc:5}],
+  ["6710","Layer3D","Black hook, red logo",{hook:0,tmode:"custom",t1:"LAYER3D",tc:3}]
+];
+const gesc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("gal").innerHTML=HOOKS.map((h,i)=>`<figure><button type="button" class="shot" data-g="${i}" aria-label="View ${gesc(h[1])} larger"><img src="img/${h[0]}.jpg" alt="${gesc(h[1])} hook" loading="lazy"></button><figcaption><b>${gesc(h[1])}</b><span>${gesc(h[2])}</span>${h[3]?`<button type="button" class="use" data-u="${i}">Start from this design</button>`:""}</figcaption></figure>`).join("");
+$("gal").onclick=e=>{
+  const g=e.target.closest("[data-g]"),u=e.target.closest("[data-u]");
+  if(g){const h=HOOKS[+g.dataset.g];$("lbimg").src=`img/${h[0]}.jpg`;$("lbimg").alt=h[1]+" hook";$("lb").classList.add("on");$("lbx").focus()}
+  if(u){Object.assign(S,HOOKS[+u.dataset.u][3],{example:false});render();document.querySelector(".stage").scrollIntoView({block:"start"})}
+};
+const closeLb=()=>$("lb").classList.remove("on");
+$("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLb()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+render();
+}
+</script>
+</body>
+</html>
