@@ -14,5 +14,4 @@ Netlify environment variables (both sites):
 Orders also post to Netlify Forms (`pumpjack-order`, `hook-order`). Prices live in each page's script and again in `netlify/functions/checkout/checkout.mjs`; change both together.
 If the function isn't set up, the page still sends the order and tells the customer a payment link will follow.
 
-Netlify's free plan only builds commits authored by a member of the Netlify team, so commits to this repo use the owner's GitHub identity.
-fixing
+This repo is public because Netlify's free plan won't build private repos from commits it doesn't recognise. Keep secrets (like the Square token) in Netlify environment variables, never in the repo.
