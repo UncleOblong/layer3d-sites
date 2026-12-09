@@ -15,3 +15,4 @@ Orders also post to Netlify Forms (`pumpjack-order`, `hook-order`). Prices live 
 If the function isn't set up, the page still sends the order and tells the customer a payment link will follow.
 
 Netlify's free plan only builds commits authored by a member of the Netlify team, so commits to this repo use the owner's GitHub identity.
+fixing
