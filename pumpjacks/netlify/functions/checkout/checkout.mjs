@@ -1,8 +1,9 @@
-import {json,money,readBody,clean,paymentLink} from "./_common.mjs";
+import {json,money,readBody,clean,paymentLink,health} from "./_common.mjs";
 /* Prices in cents, kept in step with the page */
 const BUILDS={motor:["Desk pumpjack, assembled with motor",12500],text:["Desk pumpjack, assembled (no motor)",11500],flat:["Desk pumpjack, flat pack",8500]};
 const SETUP=4000, TIERS=[[1,3000],[3,3500],[5,4000]];
 export default async req=>{
+  if(req.method==="GET")return health();
   const b=await readBody(req);if(!b)return json({error:"bad request"},400);
   const q=Math.max(1,Math.min(200,parseInt(b.q)||1));
   const [name,price]=BUILDS[b.build]||BUILDS.motor;

@@ -1,7 +1,8 @@
-import {json,money,readBody,clean,paymentLink} from "./_common.mjs";
+import {json,money,readBody,clean,paymentLink,health} from "./_common.mjs";
 /* Prices in cents, kept in step with the page */
 const BASE=1060,TEXT=50,LOGO=100,COLOUR=50,SETUP=5000,TIERS=[[12,2500],[20,3000],[40,3500],[75,4000]];
 export default async req=>{
+  if(req.method==="GET")return health();
   const b=await readBody(req);if(!b)return json({error:"bad request"},400);
   const q=Math.max(1,Math.min(500,parseInt(b.q)||1));
   const hook=parseInt(b.hook)||0,tc=parseInt(b.tc)||0,lc=parseInt(b.lc)||0,ln=Math.max(2,Math.min(4,parseInt(b.ln)||2));

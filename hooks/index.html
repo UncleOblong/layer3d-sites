@@ -481,8 +481,9 @@ $("send").onclick=async()=>{
     let url=null;
     try{
       const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),hook:S.hook,text:c.hasText,tc:S.tc,logo:c.hasLogo,lmode:S.lmode,ln:+S.ln,lc:S.lc,repeat:S.repeat,q:c.q,ship:S.ship,sk:S.sk,summary:summary(c)})});
-      if(pr.ok){const j=await pr.json();url=j.url||null}
-    }catch(e){}
+      const j=await pr.json().catch(()=>({}));
+      if(pr.ok)url=j.url||null;else console.warn("Checkout unavailable",pr.status,j);
+    }catch(e){console.warn("Checkout unavailable",e)}
     if(url){try{sessionStorage.setItem("l3dOrder",JSON.stringify(rec))}catch(e){}location.href=url;return}
     showThanks(rec,false);
   }catch(e){

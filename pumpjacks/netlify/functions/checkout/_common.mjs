@@ -1,5 +1,6 @@
 /* Shared Square checkout helper. Env vars set in Netlify: SQUARE_ACCESS_TOKEN (required),
    SQUARE_LOCATION_ID (default Layer3D Estevan), SQUARE_PST_TAX_ID (default Saskatchewan PST), SQUARE_ENV=sandbox for testing. */
+import {randomUUID} from "node:crypto";
 const LOC=process.env.SQUARE_LOCATION_ID||"L24AGQBW9RBHA";
 const PST=process.env.SQUARE_PST_TAX_ID||"OGHSATTL3Y53BLOX2F4XO2HM";
 const API=process.env.SQUARE_ENV==="sandbox"?"https://connect.squareupsandbox.com":"https://connect.squareup.com";
@@ -16,11 +17,17 @@ export async function paymentLink(req,{ref,email,items,sk,ship,note}){
   const origin=new URL(req.url).origin;
   const order={location_id:LOC,reference_id:clean(ref,40),line_items:items};
   if(sk)order.taxes=[{uid:"pst",catalog_object_id:PST,scope:"ORDER"}];
-  const body={idempotency_key:crypto.randomUUID(),order,payment_note:clean(ref+" "+note,500),
+  const body={idempotency_key:randomUUID(),order,payment_note:clean(ref+" "+note,500),
     checkout_options:{redirect_url:origin+"/?paid="+encodeURIComponent(clean(ref,40)),ask_for_shipping_address:!!ship,merchant_support_email:"layer3dsask@gmail.com"}};
   if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||""))body.pre_populated_data={buyer_email:clean(email,254)};
   const r=await fetch(API+"/v2/online-checkout/payment-links",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.payment_link?.url){console.error("square error",r.status,JSON.stringify(d.errors||d));return json({error:"square"},502)}
+  if(!r.ok||!d.payment_link?.url){
+    const detail=(d.errors||[]).map(e=>[e.category,e.code,e.field].filter(Boolean).join(":"));
+    console.error("square error",r.status,JSON.stringify(d.errors||d));
+    return json({error:"square",status:r.status,detail},502);
+  }
   return json({url:d.payment_link.url});
 }
+/* GET health check: shows whether the function is deployed and the key is set, without revealing it */
+export const health=()=>json({ok:true,configured:!!process.env.SQUARE_ACCESS_TOKEN,env:process.env.SQUARE_ENV==="sandbox"?"sandbox":"production"});
