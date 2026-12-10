@@ -37,7 +37,7 @@ The pumpjack is the "Oil City Memory" pumping unit by 小厮工作室 on MakerWo
 
 - **The GitHub repo `UncleOblong/layer3d-sites`, branch `main`, is the source of truth.** Both Netlify sites build from it.
 - The claude.ai artifacts are previews only. They are older than the repo, link to each other on claude.ai, and send orders by email instead of Square. Customers should be given the Netlify links.
-- The project's files folder has older copies (see "Files that look outdated" below).
+- The project's files folder keeps only this note. The old zips and page copies were removed on 10 December 2026.
 
 ## How to use it
 
