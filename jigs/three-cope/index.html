@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your three-cope pipe marking jig · Layer3D</title>
+<meta name="claude:search" content="Order a custom 3D-printed hinged pipe marking jig from Layer3D with three copes on one sleeve: a 90 degree cope, an outlet hole and an angled cope. Pick the pipe, header and branch sizes, the angles and the gaps, see it live in 3D with the total price, and order and pay online. Also called a pipe saddle template or fish-mouth marker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, exact shop tool, same family as the door plate generator.
+   IDEA: the part sitting on a steel bench, the way a fitter sees the template on the pipe.
+   PICTURE: the live 3D tool, large, on a dark steel field; drag to turn it, open the hinge.
+   COLOUR and TYPE: steel grey field, charcoal ink, Layer3D orange as the one accent. Inter throughout.
+   LAYOUT: modest title, preview on top full width, controls in a calm two-column grid below; one column on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f4f0,#16171a);--ink:light-dark(#232323,#ecebe8);--muted:light-dark(#6d6a64,#a3a19b);
+  --steel:light-dark(#c9ccce,#2a2d31);--card:light-dark(#ffffff,#202125);--line:light-dark(#e2ded6,#34353a);
+  --accent:#ff7a00;--accent-ink:#1b1206;--warn:light-dark(#9a4a00,#ffb46b);--ok:light-dark(#2d6a3a,#8fd19e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-0.01em}
+header p{margin:0;color:var(--muted);font-size:15px}
+.stage{background:radial-gradient(ellipse at 50% 30%,light-dark(#e3e5e6,#35393e),var(--steel));margin:0 max(4vw,16px);border-radius:14px;position:relative;height:clamp(300px,46vw,520px);touch-action:none;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tools{position:absolute;top:12px;right:12px;display:flex;background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:999px;padding:3px;gap:2px}
+.tools button{border:0;background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.readout{position:absolute;left:14px;bottom:12px;font-size:13px;color:light-dark(#3a3833,#d4d2cc);background:color-mix(in srgb,var(--card) 80%,transparent);padding:5px 10px;border-radius:8px;max-width:calc(100% - 28px)}
+.hint2{position:absolute;right:14px;bottom:12px;font-size:13px;color:light-dark(#4a4741,#b9b7b1)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px max(4vw,16px) 40px;max-width:1240px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:17px;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:14px;font-weight:500;margin:0 0 5px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+.angle{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.dl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#status{font-size:14px;color:var(--muted)}
+.facts{list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.facts li span{color:var(--muted)}
+.facts li b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn);font-size:14px;margin-top:10px}
+.warn:empty{display:none}
+.note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.big{font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:14px}
+.kpis{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 12px}
+.lines{width:100%;border-collapse:collapse;font-size:14px}
+.lines td{padding:5px 0;border-top:1px solid var(--line)}
+.lines td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lines tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.quote{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.rates label{font-size:13px}
+.rates input,.rates select{padding:8px 10px}
+.checks{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.checks input{width:20px;height:20px}
+details summary{cursor:pointer;font-weight:600;font-size:15px;margin:4px 0 10px;min-height:32px}
+.toolong{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-size:14px;font-weight:500}
+.fitok{color:var(--ok)}
+.order{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.total{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.radio{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.radio label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}
+@media(max-width:760px){.order{grid-template-columns:minmax(0,1fr)}}.fitno{color:var(--warn)}
+@media(max-width:760px){main,.quote{grid-template-columns:minmax(0,1fr)}.rates{grid-template-columns:repeat(2,minmax(0,1fr))}.hint2{display:none}}
+@media(max-width:420px){.row,.row3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Build your three-cope pipe marking jig</h1><p>Layer3D · pick your pipes and angles, see it in 3D, order and pay</p></header>
+<div class="stage" id="stage">
+  <canvas id="view" aria-label="3D preview of the marking jig"></canvas>
+  <div class="tools" role="group" aria-label="Hinge">
+    <button id="closed" aria-pressed="true">Closed</button><button id="open" aria-pressed="false">Open</button>
+  </div>
+  <div class="readout" id="readout">Loading the geometry engine…</div>
+  <div class="hint2">Drag to turn · scroll to zoom</div>
+</div>
+<main>
+  <section class="panel">
+    <h2>Pipes, angles and length</h2>
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <div class="field"><label for="pSize">Pipe (the one the jig wraps)</label><select id="pSize"></select></div>
+        <div class="field"><label for="pWall">Pipe wall (in)</label><input type="number" id="pWall" min="0" max="2" step="0.001"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="qSize">Header (the copes land on)</label><select id="qSize"></select></div>
+        <div class="field"><label for="bSize">Branch (fits the outlet)</label><select id="bSize"></select></div>
+      </div>
+      <div class="row3" id="customRow">
+        <div class="field" id="pOdField"><label for="pOd">Pipe OD (in)</label><input type="number" id="pOd" min="0.25" max="11" step="0.001"></div>
+        <div class="field" id="qOdField"><label for="qOd">Header OD (in)</label><input type="number" id="qOd" min="0.25" max="40" step="0.001"></div>
+        <div class="field" id="bOdField"><label for="bOd">Branch OD (in)</label><input type="number" id="bOd" min="0.25" max="11" step="0.001"></div>
+      </div>
+      <div class="row" id="bWallRow">
+        <div class="field"></div>
+        <div class="field"><label for="bWall">Branch wall (in)</label><input type="number" id="bWall" min="0" max="2" step="0.001"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="copeRef">Copes taken at</label><select id="copeRef"><option value="id">Pipe ID (set-on)</option><option value="od">Pipe OD</option></select></div>
+        <div class="field"><label for="holeRef">Outlet hole traced at</label><select id="holeRef"><option value="id">Branch ID (set-on)</option><option value="od">Branch OD (set-in)</option></select></div>
+      </div>
+      <div class="field"><label>Bottom cope</label><div class="hint" style="margin-top:-2px">90°, fixed</div></div>
+      <div class="field"><label for="outlet">Outlet angle <span class="hint">(90° is a tee; the branch leans toward the top end)</span></label>
+        <div class="angle"><input type="range" id="outletR" min="15" max="90" step="0.5" aria-label="Outlet angle slider"><input type="number" id="outlet" min="15" max="90" step="0.5"></div></div>
+      <div class="field"><label for="copeB">Top cope angle</label>
+        <div class="angle"><input type="range" id="copeBR" min="15" max="90" step="0.5" aria-label="Top cope angle slider"><input type="number" id="copeB" min="15" max="90" step="0.5"></div></div>
+      <div class="row">
+        <div class="field"><label for="gapLow">Gap, bottom cope to outlet (in)</label><input type="number" id="gapLow" min="0.125" max="8" step="0.0625"></div>
+        <div class="field"><label for="gapHigh">Gap, outlet to top cope (in)</label><input type="number" id="gapHigh" min="0.125" max="8" step="0.0625"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="line1">Label line 1</label><input type="text" id="line1" maxlength="28" placeholder="auto"></div>
+        <div class="field"><label for="line2">Label line 2</label><input type="text" id="line2" maxlength="20" placeholder="auto"></div>
+      </div>
+      <div class="checks" style="margin:0 0 8px" hidden><label><input type="checkbox" id="logo"> Layer3D logo</label><label><input type="checkbox" id="marks"> Angle marks by each end</label></div>
+      <div class="hint">The gaps are the least room between the outlet hole and each cope; the hole always sits centred on the split side's length, so the jig grows evenly. Leave the label blank to fill it from the sizes, in fractions. The wall fills in from the size you pick; change it to match the pipe on hand.</div>
+      <div class="toolong" id="toolong" role="alert" hidden></div>
+      <div class="warn" id="warn" role="status"></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>The jig</h2>
+    <ul class="facts" id="facts" style="margin-top:0"></ul>
+    <div class="note">It ships ready to use with a filament hinge pin. The bottom edge marks the 90° cope (its low points are cut flat by a hair so it sits on the bed), the hole marks the outlet on this pipe, and the top edge marks the angled cope. The long side of the angled cope and the outlet are on the split side; the hinge is on the short side.</div>
+    <details id="adv" style="margin-top:12px" hidden>
+      <summary>Fit and features</summary>
+      <div class="row3">
+        <div class="field"><label for="clear">Bore clearance per side (mm)</label><input type="number" id="clear" min="0" max="5" step="0.05"></div>
+        <div class="field"><label for="wall">Sleeve wall (mm)</label><input type="number" id="wall" min="1.2" max="10" step="0.1"></div>
+        <div class="field"><label for="minKnuckles">Fewest hinge knuckles</label><input type="number" id="minKnuckles" min="3" max="20" step="1"></div>
+        <div class="field"><label for="flat">Flat on the bottom for the bed (mm)</label><input type="number" id="flat" min="0" max="5" step="0.1"></div>
+        <div class="field"><label for="pinD">Hinge hole (mm)</label><input type="number" id="pinD" min="1" max="5" step="0.05"></div>
+        <div class="field"><label for="kGap">Knuckle gap (mm)</label><input type="number" id="kGap" min="0.1" max="1.5" step="0.05"></div>
+        <div class="field"><label for="split">Split gap (mm)</label><input type="number" id="split" min="0.2" max="2" step="0.05"></div>
+      </div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="label"> Engrave the label, logo and marks</label></div>
+      <div class="field"><label for="brand">Text in place of the logo when it's off</label><input type="text" id="brand" maxlength="16"></div>
+      <button type="button" class="btn" id="resetAdv">Reset fit and features</button>
+    </details>
+  </section>
+  <section class="panel order" aria-labelledby="oh">
+    <div>
+      <h2 id="oh">Your order</h2>
+      <div class="sub">Total, including shipping</div>
+      <div class="total" id="oTotal">–</div>
+      <div class="sub" id="oEach"></div>
+      <div class="note" id="oShipNote"></div>
+      <div class="toolong" id="oBlock" hidden></div>
+    </div>
+    <div>
+      <div class="row">
+        <div class="field"><label for="oQty">Quantity</label><input type="number" id="oQty" min="1" max="50" step="1" value="1"></div>
+        <div class="field"><label>Delivery</label><div class="radio"><label><input type="radio" name="oShip" value="ship" checked> Ship it (Canada Post)</label><label><input type="radio" name="oShip" value="pickup"> Pick up in Estevan</label></div></div>
+      </div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="oSk"> I'm in Saskatchewan (PST applies)</label></div>
+      <div class="row">
+        <div class="field"><label for="oName">Name</label><input type="text" id="oName" autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="oEmail">Email</label><input type="text" id="oEmail" autocomplete="email" inputmode="email" maxlength="120"></div>
+      </div>
+      <div class="dl"><button type="button" class="btn primary" id="download" disabled>Order and pay</button><span id="status"></span></div>
+      <div class="note">You'll pay securely through Square. Your jig is printed to these exact settings and we'll email you when it ships.</div>
+    </div>
+  </section>
+</main>
+<script src="../lib/opentype.min.js?v=5"></script>
+<script src="../lib/fonts.js?v=5"></script>
+<script src="../lib/logo.js?v=5"></script>
+<script src="../lib/shipping.js"></script>
+<script src="../lib/price.js"></script>
+<script src="../lib/order.js"></script>
+<script src="../lib/multicope.js?v=5"></script>
+<script type="module" src="../lib/manifold.js?v=5"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const G = window.MultiCopeGen, IN = G.IN;
+const KEY = 'layer3d-multicope-order-v1';
+const ADV = {clear:0.95, wall:3.3, minKnuckles:6, flat:1.0, pinD:2.0, kGap:0.4, split:0.5, label:true, logo:true, marks:true, brand:'LAYER3D'};
+const DEF_P = 'Tubing 2-7/8" (6.5#)';
+const SZ = []; [...G.SIZES].forEach(([grp, list]) => list.forEach(s => SZ.push({grp, name:s[0], od:s[1], wall:s[2], tag:s[3]})));
+const byName = n => SZ.find(s => s.name === n);
+let state = Object.assign({pSize:DEF_P, qSize:'same', bSize:'same', pOd:2.875, qOd:2.875, bOd:2.875, pWall:0.217, bWall:0.217, copeRef:'id', holeRef:'id', outlet:90, copeB:45, gapLow:1, gapHigh:1, line1:'', line2:'', open:false}, ADV);
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+// v1 defaults: 3/4" gaps and a shortest-hinge length; Kody moved to 1" gaps and at least 6 knuckles
+// v2 had one mating pipe for both header and branch: carry it into both
+if (state.bSize == null){ state.bSize = state.qSize || 'same'; state.bOd = state.qOd || 2.875; state.bWall = state.qWall || state.pWall; }
+// sizes were named "NPS 3\" Sch 40"; now just "3\" Sch 40"
+for (const k of ['pSize','qSize','bSize']) if (typeof state[k] === 'string') state[k] = state[k].replace(/^NPS /, '');
+if (!state.v2){ if (+state.gapLow === 0.75) state.gapLow = 1; if (+state.gapHigh === 0.75) state.gapHigh = 1; delete state.minHinge; if (state.minKnuckles == null) state.minKnuckles = 6; if (state.flat == null) state.flat = 1; state.v2 = true; }
+let M = null, result = null, timer = null;
+
+// ---------- order: one total from the shared price and shipping code (the checkout recomputes it) ----------
+const money = c => '$' + (c / 100).toFixed(2);
+let currentTotal = null;
+let ord = {qty:1, ship:'ship', sk:false, name:'', email:''};
+try { Object.assign(ord, JSON.parse(localStorage.getItem(KEY + '-o') || '{}')); } catch (e) {}
+function quote(){
+  const btn = $('download'); btn.disabled = true; $('oBlock').hidden = true; currentTotal = null;
+  if (!result){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = ''; return; }
+  const n = Math.max(1, Math.round(+ord.qty || 1));
+  if (result.tooTall){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = '';
+    $('oBlock').hidden = false; $('oBlock').textContent = `This jig would be ${inFrac(result.H)} long, over the 12" we can print. Shorten the gaps, raise an angle, or contact us for a custom quote.`; return; }
+  const d = result.dims, sh = ord.ship === 'pickup' ? {quote:false, cents:0, boxes:[]} : L3DShip.estimate([d.x, d.y, d.z], n);
+  if (sh.quote){ $('oTotal').textContent = '–'; $('oEach').textContent = '';
+    $('oBlock').hidden = false; $('oBlock').textContent = 'This one is too big for our flat-rate boxes. Contact us and we will quote shipping, or choose pickup.'; return; }
+  const t = L3DPrice.orderCents({grams: result.grams, qty: n, shipCents: sh.cents, sk: !!ord.sk});
+  $('oTotal').textContent = money(t.total); currentTotal = t.total;
+  $('oEach').textContent = n > 1 ? `${n} jigs` : '1 jig';
+  $('oShipNote').textContent = ord.ship === 'pickup' ? 'Pickup in Estevan, no shipping charge.' :
+    'Ships Canada Post flat rate in ' + sh.boxes.map(b => `${b.count} ${b.name}`).join(' + ') + '. Jigs often nest, so we may ship in less.';
+  btn.disabled = !(ord.name.trim() && /.+@.+\..+/.test(ord.email.trim()));
+  btn.title = btn.disabled ? 'Add your name and email to order' : '';
+}
+function bindQuote(){
+  $('oQty').value = ord.qty; $('oSk').checked = !!ord.sk; $('oName').value = ord.name; $('oEmail').value = ord.email;
+  for (const r of document.querySelectorAll('input[name=oShip]')) r.checked = r.value === ord.ship;
+  const keep = () => { try { localStorage.setItem(KEY + '-o', JSON.stringify(ord)); } catch (e) {} quote(); };
+  $('oQty').addEventListener('input', () => { const v = Math.round(+$('oQty').value); if (v >= 1) { ord.qty = Math.min(50, v); keep(); } });
+  $('oSk').addEventListener('change', () => { ord.sk = $('oSk').checked; keep(); });
+  $('oName').addEventListener('input', () => { ord.name = $('oName').value; keep(); });
+  $('oEmail').addEventListener('input', () => { ord.email = $('oEmail').value; keep(); });
+  for (const r of document.querySelectorAll('input[name=oShip]')) r.addEventListener('change', () => { if (r.checked) { ord.ship = r.value; keep(); } });
+}
+
+
+const cv = $('view'); const gl = cv.getContext('webgl', {antialias:true});
+const cam = {yaw:0.9, pitch:0.32, dist:1, target:[0,0,0], radius:100};
+let bufs = [], openT = 0, openGoal = 0, raf = 0;
+const VS = `attribute vec3 p;attribute vec3 n;attribute float e;uniform mat4 vp;uniform mat4 m;varying vec3 vn;varying vec3 vw;varying float ve;
+void main(){vec4 w=m*vec4(p,1.);vw=w.xyz;ve=e;vn=mat3(m)*n;gl_Position=vp*w;}`;
+const FS = `precision highp float;varying vec3 vn;varying vec3 vw;varying float ve;uniform vec3 col;uniform vec3 eye;
+void main(){vec3 c=col;if(ve>.5)c=vec3(.16,.15,.14);
+vec3 N=normalize(vn);vec3 V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;
+vec3 L1=normalize(vec3(.5,-.6,.9));vec3 L2=normalize(vec3(-.7,.4,.3));
+float d=.32+.55*max(dot(N,L1),0.)+.22*max(dot(N,L2),0.);float s=pow(max(dot(reflect(-L1,N),V),0.),24.)*.18;
+gl_FragColor=vec4(c*d+s,1.);}`;
+let prog = null;
+function initGL(){
+  if (!gl) return;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  gl.enable(gl.DEPTH_TEST);
+}
+function upload(res){
+  if (!gl) return;
+  for (const b of bufs){ gl.deleteBuffer(b.p); gl.deleteBuffer(b.n); gl.deleteBuffer(b.e); }
+  bufs = res.parts.map((part, i) => {
+    const V = part.mesh.v, T = part.mesh.t, nt = T.length/3;
+    const P = new Float32Array(nt*9), Nn = new Float32Array(nt*9), Ee = new Float32Array(nt*3), EG = part.mesh.eng;
+    for (let k = 0; k < nt; k++){
+      const a = T[3*k]*3, b = T[3*k+1]*3, c = T[3*k+2]*3;
+      const ux = V[b]-V[a], uy = V[b+1]-V[a+1], uz = V[b+2]-V[a+2], vx = V[c]-V[a], vy = V[c+1]-V[a+1], vz = V[c+2]-V[a+2];
+      let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx; const l = Math.hypot(nx,ny,nz) || 1; nx/=l; ny/=l; nz/=l;
+      for (const [j, idx] of [[0,a],[1,b],[2,c]]){ P.set([V[idx],V[idx+1],V[idx+2]], 9*k+3*j); Nn.set([nx,ny,nz], 9*k+3*j); Ee[3*k+j] = EG && EG[k] ? 1 : 0; }
+    }
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, Nn, gl.STATIC_DRAW);
+    const eb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, eb); gl.bufferData(gl.ARRAY_BUFFER, Ee, gl.STATIC_DRAW);
+    return {p:pb, n:nb, e:eb, count:nt*3, col: i === 0 ? [1, .50, .08] : [.93, .44, .02], hingeHalf: i === 0};
+  });
+  const r = Math.hypot(res.dims.x, res.dims.y, res.dims.z) / 2;
+  const first = (cam.radius === 100 && cam.dist === 1) || Math.abs(Math.log(r / cam.radius)) > 0.25;
+  cam.target = [(res.ro + res.xh - res.rk)/2, 0, res.H/2]; cam.radius = r;
+  if (first) cam.dist = r * 3.1; else cam.dist = Math.min(Math.max(cam.dist, r*1.6), r*6);
+}
+const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j]*b[i*4+k]; o[i*4+j] = s; } return o; };
+function persp(f, asp, n, fa){ const t = 1/Math.tan(f/2); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]); }
+function look(e, c, u){
+  let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx = u[1]*zz-u[2]*zy, xy = u[2]*zx-u[0]*zz, xz = u[0]*zy-u[1]*zx; l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+  const yx = zy*xz-zz*xy, yy = zz*xx-zx*xz, yz = zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+}
+function hingeMat(t){
+  if (!result || !t) return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  const a = t * 75 * Math.PI/180, c = Math.cos(a), s = Math.sin(a), hx = result.xh;
+  return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, hx - c*hx, -s*hx, 0, 1]);
+}
+function draw(){
+  raf = 0;
+  if (!gl || !prog) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!bufs.length) return;
+  const t = cam.target, cp = Math.cos(cam.pitch);
+  const eye = [t[0] + cam.dist*cp*Math.cos(cam.yaw), t[1] + cam.dist*cp*Math.sin(cam.yaw), t[2] + cam.dist*Math.sin(cam.pitch)];
+  const vp = mul(persp(0.62, W/Math.max(1,H), cam.dist*0.05, cam.dist*4), look(eye, t, [0,0,1]));
+  gl.useProgram(prog);
+  const L = n => gl.getUniformLocation(prog, n);
+  gl.uniformMatrix4fv(L('vp'), false, vp); gl.uniform3fv(L('eye'), eye);
+  const ap = gl.getAttribLocation(prog, 'p'), an = gl.getAttribLocation(prog, 'n'), ae = gl.getAttribLocation(prog, 'e');
+  gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(an); gl.enableVertexAttribArray(ae);
+  const ease = openT*openT*(3-2*openT);
+  for (const b of bufs){
+    gl.uniformMatrix4fv(L('m'), false, hingeMat(b.hingeHalf ? ease : 0)); gl.uniform3fv(L('col'), b.col);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.vertexAttribPointer(an, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.e); gl.vertexAttribPointer(ae, 1, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, b.count);
+  }
+  if (openT !== openGoal){
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    openT = reduce ? openGoal : Math.max(0, Math.min(1, openT + (openGoal > openT ? 0.06 : -0.06)));
+    req();
+  }
+}
+const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+function bindView(){
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; cam.yaw -= (e.clientX-drag.x)*0.008; cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (e.clientY-drag.y)*0.008)); drag = {x:e.clientX, y:e.clientY}; req(); });
+  cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
+  cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(cam.radius*6, Math.max(cam.radius*1.4, cam.dist * Math.exp(e.deltaY*0.001))); req(); }, {passive:false});
+  const setOpen = o => { state.open = o; openGoal = o ? 1 : 0; $('open').setAttribute('aria-pressed', o); $('closed').setAttribute('aria-pressed', !o); save(); req(); };
+  $('open').onclick = () => setOpen(true); $('closed').onclick = () => setOpen(false);
+  openT = openGoal = state.open ? 1 : 0; $('open').setAttribute('aria-pressed', !!state.open); $('closed').setAttribute('aria-pressed', !state.open);
+  new ResizeObserver(req).observe($('stage'));
+}
+
+// ---------- form ----------
+const fmtA = a => G.fmtDeg(+a);
+// w: 'p' = the pipe the jig wraps, 'q' = header the copes land on, 'b' = branch that fits the outlet
+const selOf = w => { const s = state[w + 'Size']; return w !== 'p' && s === 'same' ? state.pSize : s; };
+const odOf = w => { if (w !== 'p' && state[w + 'Size'] === 'same') return odOf('p'); return state[w + 'Size'] === 'custom' ? +state[w + 'Od'] : byName(state[w + 'Size'])?.od; };
+const wallOf = w => w === 'p' || state[w + 'Size'] === 'same' ? +state.pWall : +state[w + 'Wall'];
+const tagOf = w => { const s = selOf(w); return s === 'custom' ? G.frac(+odOf(w)) : (byName(s)?.tag || G.frac(+odOf(w))); };
+const wallTxt = w => (+w).toFixed(3).replace(/^0/, '');
+const inFrac = mm => { const i = mm / IN; return G.frac(i) + '"'; };
+function autoLines(){
+  const sameQ = Math.abs(odOf('p') - odOf('q')) < 1e-6, sameB = Math.abs(odOf('p') - odOf('b')) < 1e-6;
+  // pipe sizes read as nominal and schedule (3" Sch 40) while the wall matches the schedule; tubing, casing and custom walls show the wall
+  const ps = byName(state.pSize), sch = ps && /Sch (\d+)/.exec(ps.grp);
+  const pTxt = sch && Math.abs(+state.pWall - ps.wall) < 0.0005 ? `${tagOf('p')}" Sch ${sch[1]}` : `${tagOf('p')}" x 0${wallTxt(state.pWall)}"`;
+  return [pTxt + (sameQ ? '' : ` on ${tagOf('q')}"`), `Outlet ${sameB ? '' : tagOf('b') + '" '}${fmtA(state.outlet)}`];
+}
+function params(){
+  const [a1, a2] = autoLines();
+  return { pOD: odOf('p')*IN, pWall: (+state.pWall)*IN, qOD: odOf('q')*IN, bOD: odOf('b')*IN, bWall: wallOf('b')*IN,
+    copeA: 90, copeB: +state.copeB, outlet: +state.outlet, copeRef: state.copeRef, holeRef: state.holeRef,
+    gapLow: (+state.gapLow)*IN, gapHigh: (+state.gapHigh)*IN, minKnuckles: +state.minKnuckles, flat: +state.flat,
+    clear:+state.clear, wall:+state.wall, pinD:+state.pinD, kGap:+state.kGap, split:+state.split,
+    label:true, logo:true, marks:true, brand:state.brand, line1: state.line1.trim() || a1, line2: state.line2.trim() || a2 };
+}
+const escH = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function regenerate(){
+  if (!M) return;
+  const [a1, a2] = autoLines(); $('line1').placeholder = a1; $('line2').placeholder = a2;
+  $('toolong').hidden = true;
+  try { result = G.generate(M, params()); }
+  catch (e) { result = null; $('warn').textContent = 'Could not build this one: ' + (e.message || e); $('readout').textContent = 'No jig for this combination, see the note under the settings'; $('facts').innerHTML = ''; upload({parts:[], dims:{x:1,y:1,z:1}, ro:0, xh:0, rk:0, H:0}); req(); $('download').disabled = true; quote(); return; }
+  upload(result); req();
+  const r = result, d = r.dims, ft = k => `<b class="${r.fit[k] ? 'fitok' : 'fitno'}">${r.fit[k] ? 'fits' : 'too big'}</b>`;
+  $('readout').textContent = `Length ${inFrac(r.H)} (${r.H.toFixed(0)} mm) · ${d.x.toFixed(0)} × ${d.y.toFixed(0)} mm across` + (r.tooTall ? ' · over 12"' : '');
+  const facts = [
+    ['Length', `${inFrac(r.H)} (${r.H.toFixed(0)} mm), max 12"`],
+    ['Across', `${d.x.toFixed(0)} × ${d.y.toFixed(0)} mm`],
+    ['Bore', `${(2*r.rb).toFixed(2)} mm for a ${G.frac(odOf('p'))}" (${(odOf('p')*IN).toFixed(1)} mm) OD`],
+    ['90° cope depth', `${r.spanA.toFixed(1)} mm (${(r.spanA/IN).toFixed(2)}")`],
+    [`${fmtA(state.copeB)} cope depth`, `${r.spanB.toFixed(1)} mm (${(r.spanB/IN).toFixed(2)}")`],
+    ['Outlet hole', `${r.hole.len.toFixed(1)} mm long, ${r.hole.arc.toFixed(0)} mm around the arc`],
+    ['Hinge', `${r.hinge.n} knuckles, filament pin included`],
+    ['Bed flat', r.flat > 0 ? `${r.flat.toFixed(1)} mm off the low points of the 90° cope` : 'none, the 90° cope edge is whole'],
+    ];
+  $('facts').innerHTML = facts.filter(([k]) => k !== 'Bed flat').map(([k,v]) => `<li><span>${escH(k)}</span><b>${escH(v)}</b></li>`).join('');
+  $('warn').textContent = r.warnings.join(' ');
+  if (r.tooTall) {
+    const over = r.H - r.maxH;
+    $('toolong').hidden = false;
+    $('toolong').textContent = `This jig would be ${inFrac(r.H)} (${r.H.toFixed(0)} mm), ${inFrac(over)} over the 12\" we can print. Shorten the gaps, raise the top cope or outlet angle, or use a smaller pipe.`;
+  }
+  quote();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function schedule(){ clearTimeout(timer); timer = setTimeout(regenerate, 160); save(); }
+function fillSelect(id, list, extra){
+  const groups = list.map(([g, list]) => `<optgroup label="${escH(g)}">${list.map(s => `<option value="${escH(s[0])}">${escH(s[0])}</option>`).join('')}</optgroup>`).join('');
+  $(id).innerHTML = (extra || '') + groups + '<option value="custom">Custom OD…</option>';
+}
+function showCustom(){
+  $('pOdField').style.visibility = state.pSize === 'custom' ? 'visible' : 'hidden';
+  $('qOdField').style.visibility = state.qSize === 'custom' ? 'visible' : 'hidden';
+  $('bOdField').style.visibility = state.bSize === 'custom' ? 'visible' : 'hidden';
+  $('customRow').style.display = [state.pSize, state.qSize, state.bSize].includes('custom') ? '' : 'none';
+  $('bWallRow').style.display = state.bSize === 'same' ? 'none' : '';
+}
+const NUM = ['pOd','qOd','bOd','pWall','bWall','gapLow','gapHigh','clear','wall','minKnuckles','flat','pinD','kGap','split'];
+const ANG = ['outlet','copeB'];
+function putAll(){
+  for (const id of ['pSize','qSize','bSize','copeRef','holeRef','line1','line2','brand', ...NUM]) $(id).value = state[id];
+  for (const id of ANG){ $(id).value = state[id]; $(id + 'R').value = state[id]; }
+  $('label').checked = !!state.label; $('logo').checked = !!state.logo; $('marks').checked = !!state.marks;
+  showCustom();
+}
+function bind(){
+  fillSelect('pSize', G.SIZES); fillSelect('qSize', G.SIZES, '<option value="same">Same as the pipe</option>'); fillSelect('bSize', G.SIZES, '<option value="same">Same as the pipe</option>');
+  if (state.pSize !== 'custom' && !byName(state.pSize)) state.pSize = DEF_P;
+  for (const k of ['qSize','bSize']) if (!['custom','same'].includes(state[k]) && !byName(state[k])) state[k] = 'same';
+  putAll();
+  $('pSize').addEventListener('change', () => { state.pSize = $('pSize').value; const s = byName(state.pSize); if (s){ state.pWall = s.wall; state.pOd = s.od; $('pWall').value = s.wall; $('pOd').value = s.od; } showCustom(); schedule(); });
+  $('qSize').addEventListener('change', () => { state.qSize = $('qSize').value; const s = byName(state.qSize); if (s){ state.qOd = s.od; $('qOd').value = s.od; } showCustom(); schedule(); });
+  $('bSize').addEventListener('change', () => { state.bSize = $('bSize').value; const s = byName(state.bSize); if (s){ state.bWall = s.wall; state.bOd = s.od; $('bWall').value = s.wall; $('bOd').value = s.od; } showCustom(); schedule(); });
+  for (const id of NUM) $(id).addEventListener('input', () => { const v = $(id).value; if (v === '' || !isFinite(+v)) return; state[id] = +v; schedule(); });
+  for (const id of ['copeRef','holeRef']) $(id).addEventListener('change', () => { state[id] = $(id).value; schedule(); });
+  for (const id of ['line1','line2','brand']) $(id).addEventListener('input', () => { state[id] = $(id).value; schedule(); });
+  for (const id of ['label','logo','marks']) $(id).addEventListener('change', () => { state[id] = $(id).checked; schedule(); });
+  for (const id of ANG){
+    $(id + 'R').addEventListener('input', () => { state[id] = +$(id + 'R').value; $(id).value = state[id]; schedule(); });
+    $(id).addEventListener('input', () => { const v = +$(id).value; if (!v || v < 15 || v > 90) return; state[id] = v; $(id + 'R').value = v; schedule(); });
+  }
+  $('resetAdv').onclick = () => { Object.assign(state, ADV); putAll(); schedule(); };
+  $('form').addEventListener('submit', e => e.preventDefault());
+  $('download').addEventListener('click', async () => {
+    if (!result || result.tooTall || $('download').disabled) return;
+    const p = params();
+    const dec = w => (+odOf(w)).toFixed(3).replace(/\.?0+$/, '');
+    const filename = `L3D_3cope_${dec('p')}_hdr${dec('q')}_br${dec('b')}_90-${String(+state.outlet).replace('.', 'p')}-${String(+state.copeB).replace('.', 'p')}.3mf`;
+    const summary = `Three-cope jig: ${p.line1} / ${p.line2}; pipe ${$('pSize').value} wall ${state.pWall}"; header ${$('qSize').value}; branch ${$('bSize').value}${state.bSize === 'same' ? '' : ' wall ' + state.bWall + '"'}; ` +
+      `outlet ${fmtA(state.outlet)}, top cope ${fmtA(state.copeB)}; gaps ${state.gapLow}" / ${state.gapHigh}"; copes at ${state.copeRef.toUpperCase()}, outlet at ${state.holeRef.toUpperCase()}; length ${inFrac(result.H)}`;
+    $('download').disabled = true; $('status').textContent = 'Sending your order…';
+    try {
+      await L3DOrder.submit({ product: 'three-cope', params: p, qty: Math.max(1, Math.round(+ord.qty || 1)), ship: ord.ship, sk: !!ord.sk,
+        name: ord.name.trim(), email: ord.email.trim(), total: currentTotal, summary, filename, file: G.to3MF(result, `L3D three-cope jig ${p.line1} ${p.line2}`) });
+    } catch (err) { $('status').textContent = 'Could not place the order: ' + (err.message || err); quote(); }
+  });
+}
+function start(){
+  const go = () => window.manifoldReady.then(m => { M = m; regenerate(); })
+    .catch(e => { $('readout').textContent = 'The geometry engine could not start here: ' + (e.message || e); });
+  if (window.manifoldReady) go(); else window.addEventListener('manifold-loading', go, {once:true});
+}
+initGL(); bind(); bindQuote(); bindView(); quote(); start();
+if (!gl) $('readout').textContent = 'This browser has no WebGL, so there is no preview, but you can still order.';
+}
+</script>
+</body>
+</html>

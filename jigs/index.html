@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe marking jigs · Layer3D</title>
+<meta name="description" content="Custom 3D-printed hinged pipe marking jigs from Layer3D in Estevan, Saskatchewan. Build your own cope tool or three-cope jig, see it in 3D and order online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#16171a);--ink:light-dark(#232323,#ecebe8);--muted:light-dark(#6d6a64,#a3a19b);
+  --card:light-dark(#ffffff,#202125);--line:light-dark(#e2ded6,#34353a);--accent:#ff7a00;--accent-ink:#1b1206}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{padding:32px max(4vw,16px) 8px;max-width:1000px}
+h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px}
+header p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;padding:18px max(4vw,16px) 40px;max-width:1000px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--accent)}
+a.card h2{margin:0 0 6px;font-size:20px}
+a.card p{margin:0 0 14px;color:var(--muted)}
+a.card span{font-weight:600;color:var(--accent)}
+footer{padding:0 max(4vw,16px) 32px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Pipe marking jigs</h1><p>Layer3D · hinged, 3D-printed templates that clamp on the pipe. Pick your sizes, see it in 3D, order and pay.</p></header>
+<main>
+  <a class="card" href="cope/"><h2>Pipe cope marking tool</h2><p>One cope for a branch landing on a header at any angle, with a square leveling block and 45° marks.</p><span>Build yours →</span></a>
+  <a class="card" href="three-cope/"><h2>Three-cope marking jig</h2><p>A 90° cope, an outlet hole and an angled cope on one sleeve.</p><span>Build yours →</span></a>
+</main>
+<footer>Printed in Estevan, SK. Questions? Email layer3dsask@gmail.com.</footer>
+<!-- Netlify Forms reads this at deploy time; the pages post to it with fetch (lib/order.js). Keep the field names in step with order.js. -->
+<form name="jig-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="order_ref"><input name="product"><input name="name"><input name="email"><input name="qty">
+  <input name="delivery"><input name="sk"><input name="total"><input name="payment"><textarea name="summary"></textarea><textarea name="params"></textarea>
+  <input type="file" name="file">
+</form>
+<script src="lib/order.js?v=1"></script>
+</body>
+</html>

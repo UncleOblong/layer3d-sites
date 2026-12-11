@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your pipe cope marking tool · Layer3D</title>
+<meta name="claude:search" content="Order a custom 3D-printed hinged pipe cope and leveling marking tool from Layer3D. Pick the branch and header pipe sizes (Sch 40, Sch 80, oilfield tubing or casing) and the branch angle, see the clamp-on template live in 3D with the total price, and order and pay online. Also called a pipe saddle template or fish-mouth marker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, exact shop tool, same family as the door plate generator.
+   IDEA: the part sitting on a steel bench, the way a fitter sees the template on the pipe.
+   PICTURE: the live 3D tool, large, on a dark steel field; drag to turn it, open the hinge.
+   COLOUR and TYPE: steel grey field, charcoal ink, Layer3D orange as the one accent. Inter throughout.
+   LAYOUT: modest title, preview on top full width, controls in a calm two-column grid below; one column on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f4f0,#16171a);--ink:light-dark(#232323,#ecebe8);--muted:light-dark(#6d6a64,#a3a19b);
+  --steel:light-dark(#c9ccce,#2a2d31);--card:light-dark(#ffffff,#202125);--line:light-dark(#e2ded6,#34353a);
+  --accent:#ff7a00;--accent-ink:#1b1206;--warn:light-dark(#9a4a00,#ffb46b);--ok:light-dark(#2d6a3a,#8fd19e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-0.01em}
+header p{margin:0;color:var(--muted);font-size:15px}
+.stage{background:radial-gradient(ellipse at 50% 30%,light-dark(#e3e5e6,#35393e),var(--steel));margin:0 max(4vw,16px);border-radius:14px;position:relative;height:clamp(300px,46vw,520px);touch-action:none;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tools{position:absolute;top:12px;right:12px;display:flex;background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:999px;padding:3px;gap:2px}
+.tools button{border:0;background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.readout{position:absolute;left:14px;bottom:12px;font-size:13px;color:light-dark(#3a3833,#d4d2cc);background:color-mix(in srgb,var(--card) 80%,transparent);padding:5px 10px;border-radius:8px;max-width:calc(100% - 28px)}
+.hint2{position:absolute;right:14px;bottom:12px;font-size:13px;color:light-dark(#4a4741,#b9b7b1)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px max(4vw,16px) 40px;max-width:1240px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:17px;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:14px;font-weight:500;margin:0 0 5px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+.angle{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+.btn{font:600 15px Inter,sans-serif;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.dl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#status{font-size:14px;color:var(--muted)}
+.facts{list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.facts li span{color:var(--muted)}
+.facts li b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn);font-size:14px;margin-top:10px}
+.warn:empty{display:none}
+.note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.big{font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:14px}
+.kpis{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 12px}
+.lines{width:100%;border-collapse:collapse;font-size:14px}
+.lines td{padding:5px 0;border-top:1px solid var(--line)}
+.lines td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lines tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+[hidden]{display:none!important}
+.order{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.total{font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.radio{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.radio label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}
+.toolong{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-size:14px;font-weight:500}
+@media(max-width:760px){.order{grid-template-columns:minmax(0,1fr)}}
+.quote{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.rates label{font-size:13px}
+.rates input,.rates select{padding:8px 10px}
+.checks{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.checks input{width:20px;height:20px}
+details summary{cursor:pointer;font-weight:600;font-size:15px;margin:4px 0 10px;min-height:32px}
+.fitok{color:var(--ok)}.fitno{color:var(--warn)}
+@media(max-width:760px){main,.quote{grid-template-columns:minmax(0,1fr)}.rates{grid-template-columns:repeat(2,minmax(0,1fr))}.hint2{display:none}}
+@media(max-width:420px){.row,.row3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Build your pipe cope marking tool</h1><p>Layer3D · pick your pipes and the angle, see it in 3D, order and pay</p></header>
+<div class="stage" id="stage">
+  <canvas id="view" aria-label="3D preview of the marking tool"></canvas>
+  <div class="tools" role="group" aria-label="Hinge">
+    <button id="closed" aria-pressed="true">Closed</button><button id="open" aria-pressed="false">Open</button>
+  </div>
+  <div class="readout" id="readout">Loading the geometry engine…</div>
+  <div class="hint2">Drag to turn · scroll to zoom</div>
+</div>
+<main>
+  <section class="panel">
+    <h2>Pipes and angle</h2>
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <div class="field"><label for="bSize">Branch (the pipe you mark)</label><select id="bSize"></select></div>
+        <div class="field"><label for="hSize">Header (the pipe it lands on)</label><select id="hSize"></select></div>
+      </div>
+      <div class="row" id="customRow">
+        <div class="field" id="bOdField"><label for="bOd">Branch OD (in)</label><input type="number" id="bOd" min="0.25" max="11" step="0.001"></div>
+        <div class="field" id="hOdField"><label for="hOd">Header OD (in)</label><input type="number" id="hOd" min="0.25" max="40" step="0.001"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="bWall">Branch wall (in)</label><input type="number" id="bWall" min="0" max="2" step="0.001"></div>
+        <div class="field"><label for="ref">Cope taken at</label><select id="ref"><option value="id">Branch ID (set-on)</option><option value="od">Branch OD</option></select></div>
+      </div>
+      <div class="field"><label for="angle">Angle between the pipes <span class="hint">(90° is a tee)</span></label>
+        <div class="angle"><input type="range" id="angleR" min="10" max="90" step="0.5" aria-label="Angle slider"><input type="number" id="angle" min="5" max="90" step="0.5"></div></div>
+      <div class="row" hidden>
+        <div class="field"><label for="labB">Branch size on label</label><input type="text" id="labB" maxlength="12" placeholder="auto"></div>
+        <div class="field"><label for="labH">Header size on label</label><input type="text" id="labH" maxlength="12" placeholder="auto"></div>
+        <div class="field"><label for="noteB">Under the branch size</label><input type="text" id="noteB" maxlength="12" placeholder="auto"></div>
+        <div class="field"><label for="noteH">Under the header size</label><input type="text" id="noteH" maxlength="12" placeholder="auto"></div>
+        <div class="field"><label for="labA">Angle on label</label><input type="text" id="labA" maxlength="10" placeholder="auto"></div>
+      </div>
+      <div class="checks" style="margin:0 0 8px" hidden><label><input type="checkbox" id="logo"> Layer3D logo on the sleeve</label></div>
+      <div class="hint">The label on the block shows your sizes and angle. The wall fills in from the size you pick; change it to match your pipe.</div>
+      <div class="warn" id="warn" role="status"></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>The tool</h2>
+    <ul class="facts" id="facts" style="margin-top:0"></ul>
+    <div class="note">It comes ready to use, with a filament hinge pin and magnets in the leveling block. The top edge is the cut line; the long side of an angled cope is on the split side, the short side at the hinge.</div>
+    <details id="adv" style="margin-top:12px" hidden>
+      <summary>Fit and features</summary>
+      <div class="row3">
+        <div class="field"><label for="clear">Bore clearance per side (mm)</label><input type="number" id="clear" min="0" max="5" step="0.05"></div>
+        <div class="field"><label for="wall">Sleeve wall (mm)</label><input type="number" id="wall" min="1.2" max="10" step="0.1"></div>
+        <div class="field"><label for="minSleeve">Sleeve above block, lowest point (mm)</label><input type="number" id="minSleeve" min="5" max="150" step="1"></div>
+        <div class="field"><label for="baseH">Leveling block height (mm)</label><input type="number" id="baseH" min="12" max="80" step="0.5"></div>
+        <div class="field"><label for="notchW">Notch width (mm)</label><input type="number" id="notchW" min="1" max="15" step="0.5"></div>
+        <div class="field"><label for="notchH">Notch height (mm)</label><input type="number" id="notchH" min="0.5" max="10" step="0.1"></div>
+        <div class="field"><label for="pinD">Hinge hole (mm)</label><input type="number" id="pinD" min="1" max="5" step="0.05"></div>
+        <div class="field"><label for="kGap">Knuckle gap (mm)</label><input type="number" id="kGap" min="0.1" max="1.5" step="0.05"></div>
+        <div class="field"><label for="split">Split gap (mm)</label><input type="number" id="split" min="0.2" max="2" step="0.05"></div>
+      </div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="magnets"> Magnet pockets in the three square corners</label></div>
+      <div class="row3">
+        <div class="field"><label for="magD">Magnet diameter (mm)</label><input type="number" id="magD" min="2" max="20" step="0.5"></div>
+        <div class="field"><label for="magT">Magnet thickness (mm)</label><input type="number" id="magT" min="0.5" max="10" step="0.5"></div>
+        <div class="field"><label for="magFit">Pocket allowance (mm)</label><input type="number" id="magFit" min="0" max="1" step="0.05"></div>
+      </div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="label"> Engrave the label and logo</label></div>
+      <div class="field"><label for="brand">Text on the sleeve when the logo is off</label><input type="text" id="brand" maxlength="16"></div>
+      <button type="button" class="btn" id="resetAdv">Reset fit and features</button>
+    </details>
+  </section>
+  <section class="panel order" aria-labelledby="oh">
+    <div>
+      <h2 id="oh">Your order</h2>
+      <div class="sub">Total, including shipping</div>
+      <div class="total" id="oTotal">–</div>
+      <div class="sub" id="oEach"></div>
+      <div class="note" id="oShipNote"></div>
+      <div class="toolong" id="oBlock" hidden></div>
+    </div>
+    <div>
+      <div class="row">
+        <div class="field"><label for="oQty">Quantity</label><input type="number" id="oQty" min="1" max="50" step="1" value="1"></div>
+        <div class="field"><label>Delivery</label><div class="radio"><label><input type="radio" name="oShip" value="ship" checked> Ship it (Canada Post)</label><label><input type="radio" name="oShip" value="pickup"> Pick up in Estevan</label></div></div>
+      </div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="oSk"> I'm in Saskatchewan (PST applies)</label></div>
+      <div class="row">
+        <div class="field"><label for="oName">Name</label><input type="text" id="oName" autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="oEmail">Email</label><input type="text" id="oEmail" autocomplete="email" inputmode="email" maxlength="120"></div>
+      </div>
+      <div class="dl"><button type="button" class="btn primary" id="download" disabled>Order and pay</button><span id="status"></span></div>
+      <div class="note">You'll pay securely through Square. Your tool is printed to these exact settings and we'll email you when it ships.</div>
+    </div>
+  </section>
+</main>
+<script src="../lib/opentype.min.js?v=11"></script>
+<script src="../lib/fonts.js?v=11"></script>
+<script src="../lib/logo.js?v=11"></script>
+<script src="../lib/shipping.js?v=1"></script>
+<script src="../lib/price.js?v=1"></script>
+<script src="../lib/order.js?v=1"></script>
+<script src="../lib/copegen.js?v=11"></script>
+<script type="module" src="../lib/manifold.js?v=11"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const G = window.CopeGen, IN = G.IN;
+const KEY = 'layer3d-cope-order-v1';
+const ADV = {clear:0.95, wall:3.3, minSleeve:25, baseH:32, notchW:4.5, notchH:3.2, pinD:2.0, kGap:0.4, split:0.5, magnets:true, magD:6, magT:2, magFit:0.2, label:true, logo:true, brand:'LAYER3D'};
+const SZ = []; [...G.SIZES, ...G.HEADER_SIZES].forEach(([grp, list]) => list.forEach(s => SZ.push({grp, name:s[0], od:s[1], wall:s[2], tag:s[3]})));
+const byName = n => SZ.find(s => s.name === n);
+let state = Object.assign({bSize:'Tubing 3-1/2" (9.3#)', hSize:'Tubing 3-1/2" (9.3#)', bOd:3.5, hOd:3.5, bWall:0.254, ref:'id', angle:90, labB:'', labH:'', noteB:'', noteH:'', labA:'', open:false}, ADV);
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+Object.assign(state, ADV, {labB:'', labH:'', noteB:'', noteH:'', labA:''});
+let M = null, result = null, timer = null;
+
+// ---------- order: one total from the shared price and shipping code (the checkout recomputes it) ----------
+const money = c => '$' + (c / 100).toFixed(2);
+let ord = {qty:1, ship:'ship', sk:false, name:'', email:''}, lastTotal = 0;
+try { Object.assign(ord, JSON.parse(localStorage.getItem(KEY + '-o') || '{}')); } catch (e) {}
+function quote(){
+  const btn = $('download'); btn.disabled = true; $('oBlock').hidden = true; lastTotal = 0;
+  if (!result){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = ''; return; }
+  const n = Math.max(1, Math.round(+ord.qty || 1));
+  if (!result.fit.H2D){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = '';
+    $('oBlock').hidden = false; $('oBlock').textContent = 'This one is too big for our printer. Try a steeper angle or a smaller pipe, or contact us for a custom quote.'; return; }
+  const d = result.dims, sh = ord.ship === 'pickup' ? {quote:false, cents:0, boxes:[]} : L3DShip.estimate([d.x, d.y, d.z], n);
+  if (sh.quote){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = '';
+    $('oBlock').hidden = false; $('oBlock').textContent = 'This one is too big for our flat-rate boxes. Contact us and we will quote shipping, or choose pickup.'; return; }
+  const t = L3DPrice.orderCents({grams: result.grams, qty: n, shipCents: sh.cents, sk: !!ord.sk});
+  lastTotal = t.total;
+  $('oTotal').textContent = money(t.total);
+  $('oEach').textContent = n > 1 ? `${n} tools` : '1 tool';
+  $('oShipNote').textContent = ord.ship === 'pickup' ? 'Pickup in Estevan, no shipping charge.' :
+    'Ships Canada Post flat rate in ' + sh.boxes.map(b => `${b.count} ${b.name}`).join(' + ') + '. Tools often nest, so we may ship in less.';
+  btn.disabled = !(ord.name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ord.email.trim()));
+  btn.title = btn.disabled ? 'Add your name and email to order' : '';
+}
+function bindQuote(){
+  $('oQty').value = ord.qty; $('oSk').checked = !!ord.sk; $('oName').value = ord.name; $('oEmail').value = ord.email;
+  for (const r of document.querySelectorAll('input[name=oShip]')) r.checked = r.value === ord.ship;
+  const keep = () => { try { localStorage.setItem(KEY + '-o', JSON.stringify(ord)); } catch (e) {} quote(); };
+  $('oQty').addEventListener('input', () => { const v = Math.round(+$('oQty').value); if (v >= 1) { ord.qty = Math.min(50, v); keep(); } });
+  $('oSk').addEventListener('change', () => { ord.sk = $('oSk').checked; keep(); });
+  $('oName').addEventListener('input', () => { ord.name = $('oName').value; keep(); });
+  $('oEmail').addEventListener('input', () => { ord.email = $('oEmail').value; keep(); });
+  for (const r of document.querySelectorAll('input[name=oShip]')) r.addEventListener('change', () => { if (r.checked) { ord.ship = r.value; keep(); } });
+}
+
+
+const cv = $('view'); const gl = cv.getContext('webgl', {antialias:true});
+const cam = {yaw:-1.22, pitch:0.32, dist:1, target:[0,0,0], radius:100};
+let bufs = [], openT = 0, openGoal = 0, raf = 0;
+const VS = `attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform mat4 m;varying vec3 vn;varying vec3 vw;varying vec3 vo;
+void main(){vec4 w=m*vec4(p,1.);vw=w.xyz;vo=p;vn=mat3(m)*n;gl_Position=vp*w;}`;
+const FS = `precision highp float;varying vec3 vn;varying vec3 vw;varying vec3 vo;uniform vec3 col;uniform vec3 eye;uniform vec4 g;
+void main(){float r=length(vo.xy);vec3 c=col;
+if((r>g.x-0.85&&r<g.x-0.2&&vo.z>g.w+0.5)||(vo.y>-g.z+0.2&&vo.y<-g.z+0.85&&r>g.x-0.2&&vo.z<g.w-0.5&&vo.z>0.3&&abs(vo.x)<g.z-7.5))c=vec3(.16,.15,.14);
+vec3 N=normalize(vn);vec3 V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;
+vec3 L1=normalize(vec3(.5,-.6,.9));vec3 L2=normalize(vec3(-.7,.4,.3));
+float d=.32+.55*max(dot(N,L1),0.)+.22*max(dot(N,L2),0.);float s=pow(max(dot(reflect(-L1,N),V),0.),24.)*.18;
+gl_FragColor=vec4(c*d+s,1.);}`;
+let prog = null;
+function initGL(){
+  if (!gl) return;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  gl.enable(gl.DEPTH_TEST);
+}
+function upload(res){
+  if (!gl) return;
+  for (const b of bufs){ gl.deleteBuffer(b.p); gl.deleteBuffer(b.n); }
+  bufs = res.parts.map((part, i) => {
+    const V = part.mesh.v, T = part.mesh.t, nt = T.length/3;
+    const P = new Float32Array(nt*9), Nn = new Float32Array(nt*9);
+    for (let k = 0; k < nt; k++){
+      const a = T[3*k]*3, b = T[3*k+1]*3, c = T[3*k+2]*3;
+      const ux = V[b]-V[a], uy = V[b+1]-V[a+1], uz = V[b+2]-V[a+2], vx = V[c]-V[a], vy = V[c+1]-V[a+1], vz = V[c+2]-V[a+2];
+      let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx; const l = Math.hypot(nx,ny,nz) || 1; nx/=l; ny/=l; nz/=l;
+      for (const [j, idx] of [[0,a],[1,b],[2,c]]){ P.set([V[idx],V[idx+1],V[idx+2]], 9*k+3*j); Nn.set([nx,ny,nz], 9*k+3*j); }
+    }
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, Nn, gl.STATIC_DRAW);
+    return {p:pb, n:nb, count:nt*3, col: i === 0 ? [1, .50, .08] : [.93, .44, .02], hingeHalf: i === 0};
+  });
+  const r = Math.hypot(res.dims.x, res.dims.y, res.dims.z) / 2;
+  const first = cam.radius === 100 && cam.dist === 1;
+  cam.target = [(res.sq + res.xh - res.rk)/2, 0, res.H/2]; cam.radius = r;
+  if (first) cam.dist = r * 3.1; else cam.dist = Math.min(Math.max(cam.dist, r*1.6), r*6);
+}
+const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++){ let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j]*b[i*4+k]; o[i*4+j] = s; } return o; };
+function persp(f, asp, n, fa){ const t = 1/Math.tan(f/2); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]); }
+function look(e, c, u){
+  let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx = u[1]*zz-u[2]*zy, xy = u[2]*zx-u[0]*zz, xz = u[0]*zy-u[1]*zx; l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+  const yx = zy*xz-zz*xy, yy = zz*xx-zx*xz, yz = zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+}
+function hingeMat(t){
+  if (!result || !t) return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  const a = t * 75 * Math.PI/180, c = Math.cos(a), s = Math.sin(a), hx = result.xh;
+  return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, hx - c*hx, -s*hx, 0, 1]);
+}
+function draw(){
+  raf = 0;
+  if (!gl || !prog) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!bufs.length) return;
+  const t = cam.target, cp = Math.cos(cam.pitch);
+  const eye = [t[0] + cam.dist*cp*Math.cos(cam.yaw), t[1] + cam.dist*cp*Math.sin(cam.yaw), t[2] + cam.dist*Math.sin(cam.pitch)];
+  const vp = mul(persp(0.62, W/Math.max(1,H), cam.dist*0.05, cam.dist*4), look(eye, t, [0,0,1]));
+  gl.useProgram(prog);
+  const L = n => gl.getUniformLocation(prog, n);
+  gl.uniformMatrix4fv(L('vp'), false, vp); gl.uniform3fv(L('eye'), eye); gl.uniform4f(L('g'), result.ro, result.rb, result.sq, result.params.baseH);
+  const ap = gl.getAttribLocation(prog, 'p'), an = gl.getAttribLocation(prog, 'n');
+  gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(an);
+  const ease = openT*openT*(3-2*openT);
+  for (const b of bufs){
+    gl.uniformMatrix4fv(L('m'), false, hingeMat(b.hingeHalf ? ease : 0)); gl.uniform3fv(L('col'), b.col);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.vertexAttribPointer(an, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, b.count);
+  }
+  if (openT !== openGoal){
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    openT = reduce ? openGoal : Math.max(0, Math.min(1, openT + (openGoal > openT ? 0.06 : -0.06)));
+    req();
+  }
+}
+const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+function bindView(){
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; cam.yaw -= (e.clientX-drag.x)*0.008; cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (e.clientY-drag.y)*0.008)); drag = {x:e.clientX, y:e.clientY}; req(); });
+  cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
+  cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.min(cam.radius*6, Math.max(cam.radius*1.4, cam.dist * Math.exp(e.deltaY*0.001))); req(); }, {passive:false});
+  const setOpen = o => { state.open = o; openGoal = o ? 1 : 0; $('open').setAttribute('aria-pressed', o); $('closed').setAttribute('aria-pressed', !o); save(); req(); };
+  $('open').onclick = () => setOpen(true); $('closed').onclick = () => setOpen(false);
+  openT = openGoal = state.open ? 1 : 0; $('open').setAttribute('aria-pressed', !!state.open); $('closed').setAttribute('aria-pressed', !state.open);
+  new ResizeObserver(req).observe($('stage'));
+}
+
+// ---------- form ----------
+const fmtA = a => (Math.round(a*2)/2 % 1 ? (Math.round(a*2)/2).toFixed(1) : String(Math.round(a))) + '°';
+const odOf = w => w === 'b' ? (state.bSize === 'custom' ? +state.bOd : byName(state.bSize)?.od) : (state.hSize === 'custom' ? +state.hOd : byName(state.hSize)?.od);
+const tagOf = w => { const s = w === 'b' ? state.bSize : state.hSize; return s === 'custom' ? G.frac(+odOf(w)) : (byName(s)?.tag || ''); };
+const noteOf = w => { const n = w === 'b' ? state.bSize : state.hSize; let m = /Sch (\d+)/.exec(n); if (m) return 'SCH ' + m[1]; m = /\(([\d.]+#)\)/.exec(n); return m ? m[1] : ''; };
+function autoLabel(){ return {labB: tagOf('b') + '"', labH: tagOf('h') + '"', noteB: noteOf('b'), noteH: noteOf('h'), labA: fmtA(+state.angle)}; }
+const LBL = ['labB','labH','noteB','noteH','labA'];
+function params(){
+  const au = autoLabel(), lab = {}; for (const k of LBL) lab[k] = state[k].trim() || au[k];
+  return { ...lab, bOD: odOf('b')*IN, bWall: (+state.bWall)*IN, hOD: odOf('h')*IN, angle: +state.angle, ref: state.ref,
+    clear:+state.clear, wall:+state.wall, minSleeve:+state.minSleeve, baseH:+state.baseH, notchW:+state.notchW, notchH:+state.notchH,
+    pinD:+state.pinD, kGap:+state.kGap, split:+state.split, magnets:!!state.magnets, magD:+state.magD, magT:+state.magT, magFit:+state.magFit,
+    label:!!state.label, logo:!!state.logo, brand:state.brand };
+}
+const escH = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function regenerate(){
+  if (!M) return;
+  const au = autoLabel(); for (const k of LBL) $(k).placeholder = au[k];
+  try { result = G.generate(M, params()); }
+  catch (e) { result = null; $('warn').textContent = 'Could not build this one: ' + (e.message || e); $('readout').textContent = 'No tool for this combination, see the note under the angle'; $('facts').innerHTML = ''; upload({parts:[], dims:{x:1,y:1,z:1}, sq:0, xh:0, rk:0, H:0}); req(); $('download').disabled = true; quote(); return; }
+  upload(result); req();
+  const r = result, d = r.dims, ft = k => `<b class="${r.fit[k] ? 'fitok' : 'fitno'}">${r.fit[k] ? 'fits' : 'too big'}</b>`;
+  $('readout').textContent = `${d.x.toFixed(0)} × ${d.y.toFixed(0)} × ${d.z.toFixed(0)} mm · cope depth ${r.span.toFixed(1)} mm`;
+  const facts = [
+    ['Tool size', `${d.x.toFixed(0)} × ${d.y.toFixed(0)} × ${d.z.toFixed(0)} mm`],
+    ['Bore', `${(2*r.rb).toFixed(2)} mm for a ${G.frac(odOf('b'))}" (${(odOf('b')*IN).toFixed(1)} mm) OD`],
+    ['Cope depth', `${r.span.toFixed(1)} mm (${(r.span/IN).toFixed(2)}")`],
+    ['Hinge', `${r.hinge.n} knuckles, filament pin included`]];
+  $('facts').innerHTML = facts.map(([k,v]) => `<li><span>${k}</span><b>${escH(v)}</b></li>`).join('');
+  $('warn').textContent = r.warnings.join(' ');
+  quote();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function schedule(){ clearTimeout(timer); timer = setTimeout(regenerate, 160); save(); }
+function fillSelect(id, list){
+  const groups = list.map(([g, list]) => `<optgroup label="${escH(g)}">${list.map(s => `<option value="${escH(s[0])}">${escH(s[0])}</option>`).join('')}</optgroup>`).join('');
+  $(id).innerHTML = groups + '<option value="custom">Custom OD…</option>';
+}
+function showCustom(){
+  $('bOdField').style.visibility = state.bSize === 'custom' ? 'visible' : 'hidden';
+  $('hOdField').style.visibility = state.hSize === 'custom' ? 'visible' : 'hidden';
+  $('customRow').style.display = state.bSize === 'custom' || state.hSize === 'custom' ? '' : 'none';
+}
+const NUM = ['bOd','hOd','bWall','clear','wall','minSleeve','baseH','notchW','notchH','pinD','kGap','split','magD','magT','magFit'];
+function putAll(){
+  for (const id of ['bSize','hSize','ref','brand', ...LBL, ...NUM]) $(id).value = state[id];
+  $('angle').value = state.angle; $('angleR').value = state.angle; $('magnets').checked = !!state.magnets; $('label').checked = !!state.label; $('logo').checked = !!state.logo;
+  showCustom();
+}
+function bind(){
+  fillSelect('bSize', G.SIZES); fillSelect('hSize', G.SIZES);
+  const mig = n => { if (!n || n === 'custom' || byName(n)) return n; const m = /^NPS ([0-9\/-]+)"( Sch \d+)?$/.exec(n); return m ? `${m[1]}" ${m[2] ? m[2].trim() : 'Sch 40'}` : n; };
+  state.bSize = mig(state.bSize); state.hSize = mig(state.hSize);
+  if (state.bSize !== 'custom' && !byName(state.bSize)) state.bSize = 'Tubing 3-1/2" (9.3#)';
+  if (state.hSize !== 'custom' && !byName(state.hSize)) state.hSize = 'Tubing 3-1/2" (9.3#)';
+  putAll();
+  $('bSize').addEventListener('change', () => { state.bSize = $('bSize').value; const s = byName(state.bSize); if (s){ state.bWall = s.wall; state.bOd = s.od; $('bWall').value = s.wall; $('bOd').value = s.od; } showCustom(); schedule(); });
+  $('hSize').addEventListener('change', () => { state.hSize = $('hSize').value; const s = byName(state.hSize); if (s){ state.hOd = s.od; $('hOd').value = s.od; } showCustom(); schedule(); });
+  for (const id of NUM) $(id).addEventListener('input', () => { const v = $(id).value; if (v === '' || !isFinite(+v)) return; state[id] = +v; schedule(); });
+  for (const id of ['ref']) $(id).addEventListener('change', () => { state[id] = $(id).value; schedule(); });
+  for (const id of ['brand', ...LBL]) $(id).addEventListener('input', () => { state[id] = $(id).value; schedule(); });
+  for (const id of ['magnets','label','logo']) $(id).addEventListener('change', () => { state[id] = $(id).checked; schedule(); });
+  $('angleR').addEventListener('input', () => { state.angle = +$('angleR').value; $('angle').value = state.angle; schedule(); });
+  $('angle').addEventListener('input', () => { const v = +$('angle').value; if (!v || v < 5 || v > 90) return; state.angle = v; $('angleR').value = v; schedule(); });
+  $('resetAdv').onclick = () => { Object.assign(state, ADV); putAll(); schedule(); };
+  $('form').addEventListener('submit', e => e.preventDefault());
+  $('download').addEventListener('click', async () => {
+    if (!result || $('download').disabled) return;
+    const p = params();
+    const dec = w => (+odOf(w)).toFixed(3).replace(/\.?0+$/, '');
+    const filename = `L3D_cope_${dec('b')}_on_${dec('h')}_${String(+state.angle).replace('.', 'p')}deg.3mf`;
+    const summary = `Cope tool: branch ${$('bSize').value === 'custom' ? 'custom ' + dec('b') + '" OD' : $('bSize').value} wall ${state.bWall}"; ` +
+      `header ${$('hSize').value === 'custom' ? 'custom ' + dec('h') + '" OD' : $('hSize').value}; angle ${fmtA(+state.angle)}; cope at branch ${state.ref.toUpperCase()}; ` +
+      `label ${p.labB} ${p.noteB} - ${p.labH} ${p.noteH} / ${p.labA}; size ${result.dims.x.toFixed(0)} x ${result.dims.y.toFixed(0)} x ${result.dims.z.toFixed(0)} mm`;
+    $('download').disabled = true; $('status').textContent = 'Sending your order…';
+    try {
+      await L3DOrder.submit({ product: 'cope', params: p, qty: Math.max(1, Math.round(+ord.qty || 1)), ship: ord.ship, sk: !!ord.sk, total: lastTotal,
+        name: ord.name.trim(), email: ord.email.trim(), summary, filename, file: G.to3MF(result, `L3D cope ${p.labB} ${p.noteB} on ${p.labH} ${p.noteH} ${p.labA}`) });
+      $('status').textContent = '';
+    } catch (err) { $('status').textContent = 'Could not place the order: ' + (err.message || err); quote(); }
+  });
+}
+function start(){
+  const go = () => window.manifoldReady.then(m => { M = m; regenerate(); })
+    .catch(e => { $('readout').textContent = 'The geometry engine could not start here: ' + (e.message || e); });
+  if (window.manifoldReady) go(); else window.addEventListener('manifold-loading', go, {once:true});
+}
+initGL(); bind(); bindQuote(); bindView(); quote(); start();
+if (!gl) $('readout').textContent = 'This browser has no WebGL, so there is no preview, but you can still order.';
+}
+</script>
+</body>
+</html>

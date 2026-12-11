@@ -1,0 +1,8 @@
+{
+  "name": "layer3d-jigs",
+  "private": true,
+  "description": "Layer3D pipe marking jig order pages. The checkout function rebuilds each part with manifold-3d to price it.",
+  "dependencies": {
+    "manifold-3d": "4.0.0"
+  }
+}
