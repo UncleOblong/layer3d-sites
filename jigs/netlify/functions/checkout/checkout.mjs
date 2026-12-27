@@ -44,7 +44,7 @@ export default async req=>{
   const b=await readBody(req);if(!b)return json({error:"bad request"},400);
   const P=PRODUCTS[b.product];if(!P)return json({error:"bad request",message:"unknown product"},400);
   const q=Math.max(1,Math.min(50,parseInt(b.qty)||1));
-  const ship=b.ship!=="pickup",sk=!!b.sk;
+  const ship=b.ship!=="pickup",sk=!!b.sk||!ship; // pickup is in Estevan, so always PST
   const params=P.params(b.params&&typeof b.params==="object"?b.params:{});
   let built;
   try{built=P.build(await engine(),params)}catch(e){console.error("build",e);return json({error:"build",message:"this combination can't be built"},409)}
@@ -56,7 +56,7 @@ export default async req=>{
   // the page shows its own total: if ours is different, stop so nobody pays a price they didn't see
   if(b.total!=null&&b.total!==""&&Math.abs((+b.total)-t.total)>2)return json({error:"price",total:t.total,message:"price changed"},409);
   const items=[{name:P.name,quantity:String(q),base_price_money:money(t.each),note:clean(b.summary,1900)}];
-  if(ship)items.push({name:"Shipping (Canada Post flat rate)",quantity:"1",base_price_money:money(shipC)});
+  if(ship)items.push({name:"Shipping (Canada Post flat rate)",quantity:"1",base_price_money:money(shipC),noTax:true});
   const res=await paymentLink(req,{ref:clean(b.ref,40),email:b.email,items,sk,ship,note:clean(b.name,80),back:BACK[b.product]});
   if(res.status!==200)return res;
   const out=await res.json();

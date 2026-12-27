@@ -1,6 +1,6 @@
 import {json,money,readBody,clean,paymentLink,health} from "./_common.mjs";
 /* Prices in cents, kept in step with the page */
-const BASE=1060,TEXT=50,LOGO=100,COLOUR=50,SETUP=5000,TIERS=[[12,2500],[20,3000],[40,3500],[75,4000]];
+const BASE=1060,TEXT=50,LOGO=100,COLOUR=50,SETUP=4000,TIERS=[[12,2500],[21,3000],[40,3500],[70,4000]];
 export default async req=>{
   if(req.method==="GET")return health();
   const b=await readBody(req);if(!b)return json({error:"bad request"},400);
@@ -19,6 +19,6 @@ export default async req=>{
   if(shipC===null)return json({error:"shipping quote"},409);
   const items=[{name:"Headrest hook (custom)",quantity:String(q),base_price_money:money(each),note:clean(b.summary,1900)}];
   if(hasLogo&&!b.repeat)items.push({name:"Logo design (one time)",quantity:"1",base_price_money:money(SETUP)});
-  if(ship)items.push({name:"Shipping",quantity:"1",base_price_money:money(shipC)});
-  return paymentLink(req,{ref:clean(b.ref,40),email:b.email,items,sk:!!b.sk,ship,note:clean(b.name,80)});
+  if(ship)items.push({name:"Shipping",quantity:"1",base_price_money:money(shipC),noTax:true});
+  return paymentLink(req,{ref:clean(b.ref,40),email:b.email,items,sk:!!b.sk||!ship/* pickup is in Estevan, so always PST */,ship,note:clean(b.name,80)});
 };

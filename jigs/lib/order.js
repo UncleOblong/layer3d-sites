@@ -90,10 +90,11 @@
   }
 
   async function submit(o) {
+    const sk = !!o.sk || o.ship === 'pickup'; // pickup always has PST
     const ref = newRef(o.product), qty = Math.max(1, Math.round(+o.qty || 1));
     const what = o.product === 'cope' ? 'cope marking tool' : o.product === 'three-cope' ? 'three-cope jig' : 'jig';
     // 1. price check and Square link (server recomputes everything from params)
-    const { status, d } = await postJSON(FN, { product: o.product, params: o.params, qty, ship: o.ship, sk: !!o.sk, ref,
+    const { status, d } = await postJSON(FN, { product: o.product, params: o.params, qty, ship: o.ship, sk, ref,
       name: o.name, email: o.email, summary: o.summary, total: o.total, back: location.pathname });
     if (status === 409 || status === 400) {
       if (d.error === 'price' && d.total) throw new Error(`the price on our side is ${money(d.total)}. Refresh the page and try again`);
@@ -105,7 +106,7 @@
     fd.append('form-name', FORM); fd.append('bot-field', '');
     fd.append('order_ref', ref); fd.append('product', o.product); fd.append('name', o.name); fd.append('email', o.email);
     fd.append('qty', String(qty)); fd.append('delivery', o.ship === 'pickup' ? 'Pickup in Estevan' : 'Ship (Canada Post flat rate)');
-    fd.append('sk', o.sk ? 'Saskatchewan (PST)' : 'No'); fd.append('total', total ? money(total) : 'not priced');
+    fd.append('sk', sk ? 'Saskatchewan (PST)' : 'No'); fd.append('total', total ? money(total) : 'not priced');
     fd.append('payment', d.url ? 'Square checkout opened' : 'Not paid online: send a payment link');
     fd.append('summary', o.summary || ''); fd.append('params', JSON.stringify(o.params));
     if (o.file) {

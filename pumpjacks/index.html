@@ -85,6 +85,7 @@ td:last-child{text-align:right;padding-left:12px}
 tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:700 18px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--ink);color:var(--ink);background:none}
+.btn[hidden]{display:none}
 .btn.go{background:var(--vis);color:var(--vis-ink);border-color:var(--vis)}
 .msg{margin-top:12px;font-size:15px;color:var(--mute)}
 .foot{color:var(--mute);font-size:14px;padding-top:0}
@@ -263,8 +264,8 @@ tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-to
         <label><input type="radio" name="ship" value="pickup" checked> Pick up in Estevan</label>
         <label><input type="radio" name="ship" value="ship"> Ship to me</label>
       </div>
-      <p class="hint" style="margin-top:8px">Shipping: $30 for 1, $35 for up to 3, $40 for up to 5. Larger orders are quoted.</p>
-      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST)</label>
+      <p class="hint" style="margin-top:8px">Shipping: $30 for 1, $35 for 2, $40 for 3 to 5. Larger orders are quoted.</p>
+      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST, always added for pickup)</label>
     </div>
   </div>
 </div>
@@ -319,7 +320,7 @@ tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-to
 const COLORS=[["Black","#1d1d1f"],["White","#efefeb"],["Grey","#8a8e93"],["Silver","#c4c7cb"],["Red","#c8202f"],["Orange","#ec6a12"],["Safety yellow","#f2c300"],["Lime green","#8cd61e"],["Light green","#5fc46a"],["Dark green","#1f6b34"],["Light blue","#5aaee8"],["Dark blue","#1b3f8f"],["Purple","#6b3fa0"],["Pink","#f06aa8"]];
 /* Prices per pumpjack by build option, plus the one-time logo design charge. */
 const P={motor:125,text:115,flat:85,setup:40,pst:.06};
-const TIERS=[[1,30],[3,35],[5,40]];
+const TIERS=[[1,30],[2,35],[5,40]];
 function shipCost(q){for(const[m,c]of TIERS)if(q<=m)return c;return null}
 const BUILD={motor:"Assembled with motor",text:"Assembled, no motor",flat:"Flat pack, build your own"};
 const PLATE={left:56,right:344,mid:225,h:24,fs:26,gap:6};
@@ -337,11 +338,11 @@ const BUILDS=[
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S={build:"motor",repeat:false,sk:true,frame:0,acc:5,astyle:"caps",base:2,tmode:"custom",t1:"YOUR COMPANY",tc:0,lc:0,lmode:"one",ln:2,example:false,q:1,ship:"pickup",nm:"",co:"",em:"",ph:"",nt:"",paused:false};
+let S={build:"motor",repeat:false,sk:true,frame:0,acc:5,astyle:"caps",base:2,tmode:"custom",t1:"",tc:0,lc:0,lmode:"one",ln:2,example:false,q:1,ship:"pickup",nm:"",co:"",em:"",ph:"",nt:"",paused:false};
 let logo=null,logoName="",logoAR=1,logoFile=null;
 const EX_LOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 70"><text x="150" y="56" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62">LAYER3D</text></svg>'),EX_AR=300/70;
 try{Object.assign(S,JSON.parse(localStorage.getItem("l3dpump1")||"{}"))}catch(e){}
-S.example=false;
+S.example=false;if(S.t1==="YOUR COMPANY")S.t1="";
 const save=()=>{try{localStorage.setItem("l3dpump1",JSON.stringify(S))}catch(e){}};
 const money=n=>"$"+n.toFixed(2);
 
@@ -401,9 +402,12 @@ function calc(){
   const set=new Set();if(hasText)set.add(S.tc);if(hasLogo&&S.lmode==="one")set.add(S.lc);
   const colours=set.size+(hasLogo&&S.lmode==="full"?+S.ln:0);
   const q=Math.max(1,Math.min(200,S.q|0||1));
-  const each=P[S.build]||P.motor, setup=hasLogo&&!S.repeat?P.setup:0, goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=S.sk?(goods+(ship||0))*P.pst:0;
+  const each=P[S.build]||P.motor, setup=hasLogo&&!S.repeat?P.setup:0, goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=taxed()?goods*P.pst:0;
   return{hasText,hasLogo,colours,q,each,setup,goods,pst,ship,total:goods+pst+(ship||0)};
 }
+
+/* pickup is in Estevan, so it always has PST; shipped orders only when the buyer is in Saskatchewan */
+function taxed(){return S.sk||S.ship!=="ship"}
 
 /* Logo: trim empty margins, clear a white background, measure its shape */
 function prepLogo(url){
@@ -435,7 +439,8 @@ function prepLogo(url){
 function layout(c){
   const g=$("txt"),im=$("logo");
   g.innerHTML="";im.setAttribute("visibility","hidden");
-  const t=c.hasText?S.t1.trim():"";
+  /* sample text in the preview only, until the customer types theirs */
+  const t=c.hasText?S.t1.trim():S.tmode==="custom"&&!c.hasLogo?"YOUR COMPANY":"";
   if(!t&&!c.hasLogo)return;
   const full=PLATE.right-PLATE.left;
   let el=null,tw=0;
@@ -490,7 +495,7 @@ function render(){
   swatches($("swFrame"),"frame");swatches($("swAcc"),"acc");swatches($("swText"),"tc",S.base);swatches($("swLogo"),"lc",S.base);
   $("frameName").textContent=COLORS[S.frame][0];$("accName").textContent=COLORS[S.acc][0];
   $("textName").textContent=COLORS[S.tc][0];$("logoName").textContent=COLORS[S.lc][0];
-  $("lrepeat").checked=S.repeat;$("sk").checked=S.sk;
+  $("lrepeat").checked=S.repeat;$("sk").checked=taxed();$("sk").disabled=S.ship!=="ship";
   for(const n of["tmode","ship","lmode","astyle","build"])document.querySelector(`input[name=${n}][value="${S[n]}"]`).checked=true;
   $("tfields").hidden=S.tmode!=="custom";
   $("lfields").hidden=!logo;$("lone").hidden=S.lmode!=="one";$("lfull").hidden=S.lmode!=="full";$("ln").value=S.ln;
@@ -500,21 +505,23 @@ function render(){
   $("exbtn").textContent=S.example?"Back to my design":"See an example: LAYER3D logo";
   $("motion").textContent=reduce?"Motion off (system setting)":S.paused?"Start motion":"Pause motion";
   $("each").textContent=money(c.each);$("eachnote").textContent="per pumpjack · "+BUILD[S.build].toLowerCase();
-  $("tot").textContent=c.ship===null?"Total "+money(c.total)+" + ship":"Total "+money(c.total);$("totnote").textContent=c.q+" pumpjack"+(c.q>1?"s":"")+(c.setup?", logo design":"")+(S.sk?", PST incl.":"")+(S.ship==="ship"?(c.ship===null?", shipping quoted":", shipping incl."):", pickup");
+  $("tot").textContent=c.ship===null?"Total "+money(c.total)+" + ship":"Total "+money(c.total);$("totnote").textContent=c.q+" pumpjack"+(c.q>1?"s":"")+(c.setup?", logo design":"")+(taxed()?", PST incl.":"")+(S.ship==="ship"?(c.ship===null?", shipping quoted":", shipping incl."):", pickup");
   const chips=S.example?["Example: black frame","Yellow caps","LAYER3D logo"]:[BUILD[S.build],COLORS[S.frame][0]+" frame",COLORS[S.acc][0]+(S.astyle==="full"?" horsehead and weights":" caps"),COLORS[S.base][0]+" base"];
   if(!S.example){if(c.hasText)chips.push(COLORS[S.tc][0]+" text");if(c.hasLogo)chips.push(S.lmode==="one"?COLORS[S.lc][0]+" logo":S.ln+"-colour logo")}
   $("chips").innerHTML=chips.map(t=>`<span class="chip">${esc(t)}</span>`).join("");
-  const L=[[`${BUILD[S.build]} × ${c.q} @ ${money(c.each)}`,money(c.each*c.q)]];
-  if(c.setup)L.push(["Logo design (one time)",money(c.setup)]);
-  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",c.ship===null?"Quote":money(c.ship)]);
-  if(S.sk)L.push(["PST 6%",money(c.pst)]);
+  /* the order itself is always the customer's own design, never the example */
+  const o=calc();
+  const L=[[`${BUILD[S.build]} × ${o.q} @ ${money(o.each)}`,money(o.each*o.q)]];
+  if(o.setup)L.push(["Logo design (one time)",money(o.setup)]);
+  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",o.ship===null?"Quote":money(o.ship)]);
+  if(taxed())L.push(["PST 6%",money(o.pst)]);
   const D=[["Frame",COLORS[S.frame][0]],["Accent",COLORS[S.acc][0]+(S.astyle==="full"?", full horsehead and weights":", end caps and handwheels")],["Base","Grey (other colours on request)"],
-    ["Nameplate text",c.hasText?S.t1.trim()+" ("+COLORS[S.tc][0]+")":"None"],
-    ["Logo",c.hasLogo?(S.lmode==="one"?COLORS[S.lc][0]:S.ln+" colours"):"None"],
+    ["Nameplate text",o.hasText?S.t1.trim()+" ("+COLORS[S.tc][0]+")":"None"],
+    ["Logo",o.hasLogo?(S.lmode==="one"?COLORS[S.lc][0]:S.ln+" colours"):"None"],
     ];
-  $("lines").innerHTML=L.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:nowrap">${esc(r[1])}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td style="white-space:nowrap">${money(c.total)}${c.ship===null?" + ship":""}</td></tr>`+D.map(r=>`<tr><td style="color:var(--mute)">${esc(r[0])}</td><td style="color:var(--mute)">${esc(r[1])}</td></tr>`).join("");
-  const sub=`Pumpjack order: ${c.q} × ${COLORS[S.acc][0]} on ${COLORS[S.frame][0]}${c.hasText?" – "+S.t1.trim():""}`;
-  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(c));
+  $("lines").innerHTML=L.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:nowrap">${esc(r[1])}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td style="white-space:nowrap">${money(o.total)}${o.ship===null?" + ship":""}</td></tr>`+D.map(r=>`<tr><td style="color:var(--mute)">${esc(r[0])}</td><td style="color:var(--mute)">${esc(r[1])}</td></tr>`).join("");
+  const sub=`Pumpjack order: ${o.q} × ${COLORS[S.acc][0]} on ${COLORS[S.frame][0]}${o.hasText?" – "+S.t1.trim():""}`;
+  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(o));
   save();
 }
 function summary(c){
@@ -527,7 +534,7 @@ function summary(c){
     "Nameplate text: "+(c.hasText?S.t1.trim()+" ("+COLORS[S.tc][0]+")":"none"),
     "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?COLORS[S.lc][0]:S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $40 design)"):"none"),
     "Quantity: "+c.q,"Delivery: "+(S.ship==="ship"?"Ship":"Pickup in Estevan"),
-    "Estimated total: "+money(c.total)+(S.sk?" incl. PST":"")+(c.ship===null?" + shipping quote":S.ship==="ship"?" incl. shipping":""),"",
+    "Estimated total: "+money(c.total)+(taxed()?" incl. PST":"")+(c.ship===null?" + shipping quote":S.ship==="ship"?" incl. shipping":""),"",
     "Name: "+v(S.nm),"Company: "+v(S.co),"Email: "+v(S.em),"Phone: "+v(S.ph),"Notes: "+v(S.nt),
     c.hasLogo?"\n(Please attach your logo file to this email.)":""].join("\n");
 }
@@ -544,12 +551,12 @@ $("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLb()});
 
 document.addEventListener("input",e=>{
-  const id=e.target.id;
+  const id=e.target.id;S.example=false;
   if(["t1","nm","co","em","ph","nt"].includes(id)){S[id]=e.target.value;if(id==="t1")S.example=false;render()}
   else if(id==="q"){S.q=parseInt(e.target.value)||1;render()}
 });
 document.addEventListener("change",e=>{
-  const t=e.target;
+  const t=e.target;S.example=false;
   if(t.id==="lrepeat"){S.repeat=t.checked;render()}
   if(t.id==="sk"){S.sk=t.checked;render()}
   if(["tmode","lmode","ship","astyle","build"].includes(t.name)){S[t.name]=t.value;S.example=false;render()}
@@ -557,8 +564,8 @@ document.addEventListener("change",e=>{
 });
 $("exbtn").onclick=()=>{S.example=!S.example;render()};
 $("motion").onclick=()=>{S.paused=!S.paused;render()};
-$("qm").onclick=()=>{S.q=Math.max(1,S.q-1);render()};
-$("qp").onclick=()=>{S.q=Math.min(200,S.q+1);render()};
+$("qm").onclick=()=>{S.example=false;S.q=Math.max(1,S.q-1);render()};
+$("qp").onclick=()=>{S.example=false;S.q=Math.min(200,S.q+1);render()};
 $("lf").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
@@ -605,6 +612,7 @@ function showThanks(rec,paid){
 $("send").onclick=async()=>{
   const c=calc();
   if(!S.nm.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.em.trim())){$("msg").textContent="Please add your name and a valid email so we can send your proof.";($(!S.nm.trim()?"nm":"em")).focus();return}
+  if(S.tmode==="custom"&&!S.t1.trim()){$("msg").textContent="Type your nameplate text, or pick No text.";$("t1").focus();return}
   $("send").disabled=true;$("send").textContent="Sending…";
   try{
     const fd=new FormData();
@@ -620,7 +628,7 @@ $("send").onclick=async()=>{
     /* then hand over to Square checkout for the live total; the price is recalculated on the server */
     let url=null;
     try{
-      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),build:S.build,q:c.q,ship:S.ship,sk:S.sk,logo:c.hasLogo,repeat:S.repeat,summary:summary(c)})});
+      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),build:S.build,q:c.q,ship:S.ship,sk:taxed(),logo:c.hasLogo,repeat:S.repeat,summary:summary(c)})});
       const j=await pr.json().catch(()=>({}));
       if(pr.ok)url=j.url||null;else console.warn("Checkout unavailable",pr.status,j);
     }catch(e){console.warn("Checkout unavailable",e)}

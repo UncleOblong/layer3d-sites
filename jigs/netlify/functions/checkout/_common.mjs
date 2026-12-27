@@ -15,8 +15,10 @@ export async function paymentLink(req,{ref,email,items,sk,ship,note,back="/"}){
   const token=process.env.SQUARE_ACCESS_TOKEN;
   if(!token)return json({error:"not configured"},503);
   const origin=new URL(req.url).origin;
-  const order={location_id:LOC,reference_id:clean(ref,40),line_items:items};
-  if(sk)order.taxes=[{uid:"pst",catalog_object_id:PST,scope:"ORDER"}];
+  /* PST goes on the goods only: separately listed shipping from Saskatchewan isn't taxable (Sask. IN 2023-04), so shipping lines carry noTax */
+  const line_items=items.map(({noTax,...i})=>sk&&!noTax?{...i,applied_taxes:[{tax_uid:"pst"}]}:i);
+  const order={location_id:LOC,reference_id:clean(ref,40),line_items};
+  if(sk)order.taxes=[{uid:"pst",catalog_object_id:PST,scope:"LINE_ITEM"}];
   const body={idempotency_key:randomUUID(),order,payment_note:clean(ref+" "+note,500),
     checkout_options:{redirect_url:origin+back+"?paid="+encodeURIComponent(clean(ref,40)),ask_for_shipping_address:!!ship,merchant_support_email:"layer3dsask@gmail.com"}};
   if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||""))body.pre_populated_data={buyer_email:clean(email,254)};

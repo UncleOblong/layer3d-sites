@@ -106,7 +106,7 @@ textarea{min-height:84px;resize:vertical}
       <g id="txt" filter="url(#raise)" font-family="'Barlow Condensed',sans-serif" font-weight="800"></g>
       <text x="-74" y="-44" font-family="Barlow,sans-serif" font-size="4" fill="#9ea2a6">Actual shape · 138 × 88 mm · 22 mm thick</text>
     </svg>
-    <div class="price"><div><div class="big" id="each">$10.00</div><small>per hook</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot">Total $0</div><small id="totnote">before shipping</small></div></div>
+    <div class="price"><div><div class="big" id="each">$10.60</div><small>per hook</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot">Total $0</div><small id="totnote">before shipping</small></div></div>
     <div id="brk" style="padding:6px 20px 0;color:#b9bcc0;font-size:14px"></div>
     <div class="chips" id="chips"></div>
     <button type="button" class="linkbtn" id="exbtn" style="color:#c3c5c8;margin:6px 20px 0">See an example: LAYER3D logo</button>
@@ -137,10 +137,10 @@ textarea{min-height:84px;resize:vertical}
 
     <div class="card">
       <h2>3. Company logo <span>+$1.00</span></h2>
-      <p class="hint">Upload your logo and we'll size it as big as it fits on the arm. Engraved in the hook colour, or printed in colour: one colour is included, and each extra colour is +$0.50. There's a one-time $50 design charge for a new logo. The preview is a rough guide: we'll email you a proof of your design before anything prints.</p>
+      <p class="hint">Upload your logo and we'll size it as big as it fits on the arm. Engraved in the hook colour, or printed in colour: one colour is included, and each extra colour is +$0.50. There's a one-time $40 design charge for a new logo. The preview is a rough guide: we'll email you a proof of your design before anything prints.</p>
       <label class="drop" id="drop"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lthumb" alt="" hidden><span id="ltext"><b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span></span></label>
       <button class="linkbtn" id="lclear" hidden>Remove logo</button>
-      <label class="check"><input type="checkbox" id="lrepeat"> I've ordered with this logo before (skip the $50 design charge)</label>
+      <label class="check"><input type="checkbox" id="lrepeat"> I've ordered with this logo before (skip the $40 design charge)</label>
       <div id="lfields" hidden>
         <label class="f">Logo colours</label>
         <div class="seg">
@@ -169,7 +169,7 @@ textarea{min-height:84px;resize:vertical}
         <label><input type="radio" name="ship" value="pickup" checked> Pick up in Estevan</label>
         <label><input type="radio" name="ship" value="ship"> Ship to me</label>
       </div>
-      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST)</label>
+      <label class="check"><input type="checkbox" id="sk" checked> Saskatchewan address (6% PST, always added for pickup)</label>
     </div>
   </div>
 </div>
@@ -216,6 +216,7 @@ td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:700 18px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--ink);color:var(--ink);background:none}
+.btn[hidden]{display:none}
 .btn.go{background:var(--vis);color:var(--vis-ink);border-color:var(--vis)}
 .msg{margin-top:12px;font-size:15px;color:var(--mute)}
 .foot{color:var(--mute);font-size:14px;padding-top:0}
@@ -253,8 +254,8 @@ tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-to
 <script>
 {
 const COLORS=[["Black","#1d1d1f"],["White","#efefeb"],["Grey","#8a8e93"],["Red","#c8202f"],["Orange","#ec6a12"],["Safety yellow","#f2c300"],["Lime green","#8cd61e"],["Light green","#5fc46a"],["Dark green","#1f6b34"],["Light blue","#5aaee8"],["Dark blue","#1b3f8f"],["Purple","#6b3fa0"],["Pink","#f06aa8"]];
-const P={base:10.6,text:.5,logo:1,color:.5,setup:50,pst:.06};
-const TIERS=[[12,25],[20,30],[40,35],[75,40]];
+const P={base:10.6,text:.5,logo:1,color:.5,setup:40,pst:.06};
+const TIERS=[[12,25],[21,30],[40,35],[70,40]];
 /* Arm strip on the real hook, in mm (preview coordinates) */
 const ARM={left:-42,right:46,hookC:16.9,mid:-1.25,h:10.1,fs:10,gap:2.5};
 const $=id=>document.getElementById(id);
@@ -263,6 +264,7 @@ let S={hook:0,tc:0,lc:0,lmode:"one",ln:2,example:false,tmode:"none",t1:"",q:1,sh
 let logo=null,logoName="",logoAR=1,logoFile=null;
 const EX_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI2MiAzNDEgMTAzMSAyNjgiPjxwYXRoIGZpbGw9IiMwMDAiIGQ9Im0gMzIxLjUsNjAzLjg4NzIxIGMgLTE3Ljk5OTgzLC0xLjIyNTU3IC0zMi45MTI0NSwtNy4yNTcyNSAtNDMsLTE3LjM5MjEzIC05LjQxMzE2LC05LjQ1NzMzIC0xMi41LC0xNy42ODc0MyAtMTIuNSwtMzMuMzI3MzUgdiAtNy41NTkyOSBsIDIuODIxNTgsNC40NDU3OCBjIDcuMDA1MDUsMTEuMDM3NCAyMi4zMzQzOSwyMC4zNjA1NCAzOS45MDc1NCwyNC4yNzEzMyBMIDMxOC41LDU3Ni41IEggNzU2IGMgNDEzLjU5MzksMCA0MzguMTA5LC0wLjA5NjcgNDQ4LjY0NDQsLTEuNzY5MDQgMzguNjA2NCwtNi4xMjgzMSA2OC40MTI0LC0yMi44MzUzOSA4MS4wOTM3LC00NS40NTUxNCBsIDMuMjM4MSwtNS43NzU4MiAwLjAxMiwxMC4xNDQ2NiBjIDAuMDEzLDExLjM3NzAyIC0xLjk1NTcsMTkuMzcyNDEgLTYuODYzOCwyNy44NzA1MiAtOS4yMDE3LDE1LjkzMjIxIC0yOS40MjAyLDI5LjM2MTQzIC01NS4wMzU1LDM2LjU1NDg3IC0yMy4zMjk5LDYuNTUxNiA5LjQzOSw2LjEwOTc3IC00NjUuNTg4OCw2LjI3NzY0IC0yMzcuMDUsMC4wODM4IC00MzUuMDUsLTAuMTIzNDUgLTQ0MCwtMC40NjA0OCB6IE0gMzEyLDU2MS4wNDA3MiBjIC0xNS40MjY5NSwtMy4zMDA1NyAtMjMuNTIxNTksLTcuNTQwNTEgLTMyLjI4MTcsLTE2LjkwOTAyIC03LjE1OTMsLTcuNjU2NTIgLTEwLjY4NDA0LC0xNy40NjY5NiAtOS4xNzE3OSwtMjUuNTI3OTIgbCAwLjY4MTk1LC0zLjYzNTEgMi44NTA2MSw0LjQ5NDk1IGMgMy42NDMzOSw1Ljc0NTAyIDE0LjU2NjM3LDEzLjc5MDY3IDIyLjkyMDkzLDE2Ljg4MzA4IDE0LjcxNzQyLDUuNDQ3NjIgLTcuNDQyODgsNS4xNTMyOSAzODgsNS4xNTMyOSBoIDM2Ni41IGwgMTEuNzU0NywtMy4xODI1IGMgMTkuOTUwOSwtNS40MDE1NCAzMy44MzExLC0xMy4zMTQ1NiA0NS45NDc0LC0yNi4xOTQyOSA4LjAzMTUsLTguNTM3NDYgMTIuOTEwNywtMTYuNzMyNTMgMTYuNDMyMSwtMjcuNTk4OTYgbCAyLjI3NjMsLTcuMDI0MjUgMC4wNDUsOC4xMzgxMyBjIDAuMDg2LDE1LjYwMzA0IC02Ljk3NTMsMzMuMTIwNDMgLTE4LjYxOTksNDYuMTkyODUgLTEzLjU4OTEsMTUuMjU1NDMgLTMyLjIxMTIsMjQuOTg4OTggLTU2LjgxNDksMjkuNjk2NDUgLTYuNjkzNywxLjI4MDcxIC01NC44ODMyLDEuNDYzNCAtMzY5Ljg1ODQ3LDEuNDAyMjEgQyAzMzYuNDc3LDU2Mi44NjIzOCAzMjAuMTI1MDIsNTYyLjc3OTA1IDMxMiw1NjEuMDQwNzIgWiBtIDc3OC4wMzQ3LC0yLjc2NzU2IGMgOS43MzY4LC00Ljg3NDM0IDEyLjYxMjcsLTYuODA0NTUgMTkuMjIyMywtMTIuOTAxMjUgbCAzLjc1NywtMy40NjU0OCAzNS43NDMsLTAuNDQ5ODggYyAxOS42NTg3LC0wLjI0NzQ0IDQwLjQ2OCwtMC45NDc3MiA0Ni4yNDMsLTEuNTU2MTkgNDAuMjk0MywtNC4yNDU1NCA3MS43MzY3LC0yMy4xMTMyOSA4NS41NDgyLC01MS4zMzUyNyA1LjExNTksLTEwLjQ1MzY5IDUuOTgxNiwtOS45MTMzMiA1LjIxNzYsMy4yNTY4NyAtMC45MDQ4LDE1LjU5NjM1IC02LjgzNzYsMjguMTAyOTcgLTE5LjEyMjEsNDAuMzEwNjIgLTE0Ljc5ODcsMTQuNzA2MDQgLTMxLjMxMDEsMjIuMzY1MjUgLTYxLjY0MzcsMjguNTk0OTUgLTYuMTA0NCwxLjI1MzY5IC0xOC4zODU1LDEuNjEyNzMgLTY2LDEuOTI5NTQgbCAtNTguNSwwLjM4OTI0IHogTSAzMTUuMTU2MjgsNTI2LjkyMzU0IGMgLTIxLjkwNTQ5LC0yLjg0MTM5IC0zOC4xMjM0LC0xNi43MzQwNyAtMzguMTUwNywtMzIuNjgwODkgLTAuMDA2LC0zLjY0Mjk5IDIuODczNzMsLTE2Ljk4OTAzIDEyLjk5OTg5LC02MC4yNDI2NSAxMC44MzY1NiwtNDYuMjg4MDQgMTguNzIwNzksLTgwLjIwNTEgMTkuNDY4MiwtODMuNzUgbCAwLjY4NTI0LC0zLjI1IGggMjYuNDIwNTUgYyAxOS44ODM0LDAgMjYuNDIwNTQsMC4yOTY5MyAyNi40MjA1NCwxLjIwMDA2IDAsMC42NjAwNCAtNS4xNzUsMjcuNjY2ODkgLTExLjUsNjAuMDE1MjMgLTYuMzI1LDMyLjM0ODM1IC0xMS41LDU5LjAzMzMyIC0xMS41LDU5LjI5OTk0IDAsMC4yNjY2MiAxMi4zNzUsMC40ODQ3NyAyNy41LDAuNDg0NzcgMTUuMTI1LDAgMjcuNSwwLjI2MzI0IDI3LjUsMC41ODQ5NyAwLDAuMzIxNzMgLTQuNjEyNSw2LjQ1ODIxIC0xMC4yNSwxMy42MzY2MyAtNS42Mzc1LDcuMTc4NDEgLTEwLjEyMDU3LDEzLjMyNzY3IC05Ljk2MjM3LDEzLjY2NTAzIDAuMTU4MiwwLjMzNzM1IDEuOTE4OTgsMi42MzgzNyAzLjkxMjg0LDUuMTEzMzcgbCAzLjYyNTIxLDQuNSBoIDI0Ljg2MzU1IDI0Ljg2MzU0IGwgMi42NTQ0NiwzLjUgYyAxLjQ1OTk1LDEuOTI1IDUuOTQ4MDgsNi44NDIzNCA5Ljk3MzYxLDEwLjkyNzQyIDQuMDI1NTQsNC4wODUwOCA3LjMxOTE2LDcuNTcyNTggNy4zMTkxNiw3Ljc1IDAsMC43MjY3NyAtMTMwLjk5MjIxLDAuMDA1IC0xMzYuODQzNzIsLTAuNzUzODggeiBNIDQ2MC4yMzI4NCw1MTcuNDM5MzYgNDQ3Ljk2NTY3LDUwNyBoIDQuNTA5NDUgYyA1LjI4NjkzLDAgNy40OTY4LC0yLjAwMTY4IDE0LjEzOTE1LC0xMi44MDcxMiBMIDQ3MC43Mjg1NSw0ODcuNSBoIDIwLjMwMTE4IDIwLjMwMTE5IGwgNC4xNTM1LDEwLjUgYyAyLjI4NDQyLDUuNzc1IDQuOTI4NzUsMTEuOTc2NDggNS44NzYyOSwxMy43ODEwNyBsIDEuNzIyNzksMy4yODEwNyA3MS4xNzc0NywtMC4wOTU3IDcxLjE3NzQ4LC0wLjA5NTcgMS4yMDc1NSwtNC42ODUzOCBjIDAuNjkxMzYsLTIuNjgyNTUgMS41MTcyMSwtMTYuNTQ3NDcgMS45MzE5NywtMzIuNDM1MzcgMC42Mzc4OSwtMjQuNDM1MzggMC45MTUzOSwtMjcuNzU0NzUgMi4zMjMyMywtMjcuNzg5NzUgMC44NzkzNCwtMC4wMjE5IDUuNzU2MzYsMS4yMTU2NCAxMC44Mzc4MiwyLjc1IGwgOS4yMzkwMiwyLjc4OTc1IDAuMDExLDI1LjYwMDc4IGMgMC4wMTE4LDI3LjUxNzE3IDAuNTY1MDEsMzEuMzk4OTcgNC42OTg4LDMyLjk3MDYzIDEuNDQ0MTcsMC41NDkwNyA0My40NzYyMSwwLjkyODU5IDEwMi44NDIxLDAuOTI4NTkgaCAxMDAuMzk5NzEgbCAxLjEwNjI2LC0yLjA2NzA1IGMgMC43NjE4MywtMS40MjM1IDAuODg0OTUsLTYuNzE2MjggMC4zOTU0NCwtMTcgQyA5MDAuMDQwMzksNDg3LjcxOTgzIDkwMC4wMTg5Nyw0ODEgOTAwLjM4MzczLDQ4MSBjIDAuMzY0NzcsMCA0Ljg2MjU5LDMuMzQzMTYgOS45OTUxNiw3LjQyOTI0IDE1Ljg2MTE3LDEyLjYyNzIxIDQyLjU5NjMyLDI5LjQ5ODkgNTcuOTkxODYsMzYuNTk2NzggbCA2LjEyOTI1LDIuODI1OCAtMjUxLDAuMDEzNSAtMjUxLDAuMDEzNSB6IG0gNTUxLjM2NDI2LDkuMDA5NTcgQyA5OTkuOTc1MjMsNTI0LjI2ODQ4IDk4Ny4xNjc1NCw1MTkuNzE0MDYgOTcyLjUsNTEyLjU0NTk5IDk0NC4zODUxMyw0OTguODA2MTcgOTI3LjA2MzA2LDQ4Ni41OTEzIDkwMi43ODI2NSw0NjMuMzgzOTMgODkzLjkzMDI2LDQ1NC45MjI3NyA4ODYuMjM4OTgsNDQ4IDg4NS42OTA5MSw0NDggYyAtMC42NDE1NiwwIC0wLjc2NDM0LDQuMDA3MDQgLTAuMzQ0NzEsMTEuMjUgMC4zNTg0Nyw2LjE4NzUgMC45NDIyNywxOC4yMjUgMS4yOTczMywyNi43NSBsIDAuNjQ1NTUsMTUuNSAtMTYuMzk0NTQsLTAuMDE0MiBjIC05LjAxNywtMC4wMDggLTIxLjE2NDAzLC0wLjEyMDMgLTI2Ljk5MzQxLC0wLjI1IEwgODMzLjMwMjI3LDUwMSA4MzIuNjQ2MTcsNDg1Ljc1IEMgODMxLjAxNTE0LDQ0Ny44Mzk0MSA4MjguMDkyOTgsMzcxLjIzNjYzIDgyNy44MTEwNCwzNTkgTCA4MjcuNSwzNDUuNSBsIDQ2LjUsMC4wMTc4IGMgNDEuMDYzNDIsMC4wMTU3IDQ3LjMxMDg2LDAuMjIzNjggNTMuNDM1MzksMS43Nzg2IDExLjM1NDczLDIuODgyOCAxOS4yMDU5Nyw3LjMzOTQ3IDI3LjY1MTk0LDE1LjY5NjMyIDYuMjc3NDcsNi4yMTEyMiA4LjEyMzQ4LDguODA5NTUgMTAuNjkyOTIsMTUuMDUwNjMgNS45MTYzMiwxNC4zNzA1NSA2LjE4MDUxLDMyLjI4ODg1IDAuNjQzODksNDMuNjcxMDggLTQuMjc1ODEsOC43OTAyNCAtMTEuMDc2MTMsMTMuNTQwMjMgLTI2LjkyNDE0LDE4LjgwNjM2IC0xLjkxMjQ2LDAuNjM1NDkgLTEuODkxMDgsMC43MzcxMiAwLjQ4ODU1LDIuMzIxODkgNi4yMzQ0NSw0LjE1MiAzMC41NTMzNCwyMi42OTQ4NSAzMC45MDkxOCwyMy41Njc4OCAwLjc4MTg3LDEuOTE4MjcgNS4wMzgwMiw1LjU4OTQzIDYuNDgwMDksNS41ODk0MyAwLjgwNzgsMCAyLjgwNTcyLC0xLjEyNSA0LjQzOTgxLC0yLjUgMi43OTM1LC0yLjM1MDU4IDMuNjQ5OCwtMi40OTgxMSAxNC4zMjY3MywtMi40NjgzOSBsIDExLjM1NTY0LDAuMDMxNiAyLjc0NDQsNC41MjExMyBjIDMuMTUyMyw1LjE5MzI5IDkuNjE3MSw4LjcxODUgMTkuMjU2MiwxMC41MDAzOSAxMC40NzQ4LDEuOTM2MzcgMjUuOTM3NiwtMi41MjU5OCAyOS45NDQ3LC04LjY0MTY0IDIuNjY3OSwtNC4wNzE3NCAzLjgyMzcsLTEwLjczMDI5IDIuNjMxMywtMTUuMTU4NyAtMi41MzYzLC05LjQxODg2IC04LjgwNjgsLTEyLjkwMTIzIC0yNS45MTE5LC0xNC4zOTAzIC02LjQxNTYsLTAuNTU4NTEgLTEzLjA5OTEsLTEuNDYzNzggLTE0Ljg1MjIsLTIuMDExNzEgLTcuNjgzNCwtMi40MDE0MiAtMTIuNjI0MSwtOS43ODM4NiAtMTIuNjM3LC0xOC44ODIzOSAtMC4wMTUsLTEwLjUwNDY3IDMuMzIxOCwtMTQuMjcyNTUgMjcuMjMxMSwtMzAuNzUgNi44NzM0LC00LjczNjk1IDkuODM5NCwtNy4yOTU5MyA4LjU1NjcsLTcuMzgyNSAtMS4wNzk4LC0wLjA3MjkgLTE1LjgyMTcsLTAuNDEwMzcgLTMyLjc1OTcsLTAuNzUgbCAtMzAuNzk2NDUsLTAuNjE3NSAtMi40NDA2MSwtNi45ODkzNiBjIC0zLjc5OTMsLTEwLjg4MDM2IC0xMS44Nzc0MywtMjEuODA0MTUgLTIwLjQ5MDE4LC0yNy43MDgxOSAtMi4zNDAwOCwtMS42MDQxMiAxLjUwMjI5LC0xLjcwMDQzIDY5LjgxOTE0LC0xLjc1IGwgNzIuMjk1NCwtMC4wNTI1IDIuMzY1NywyLjM2NTcxIGMgNC45NTgyLDQuOTU4MjEgNy4wMDc2LDEwLjUzOTgzIDcuMDI1MywxOS4xMzQyOSAwLjAzNSwxNy4wMzQxMSAtOC4zOTc1LDI3LjA3NDIgLTMzLjAyNywzOS4zMjI3OCBsIC05LjczMTUsNC44Mzk1OSA3LjM4ODMsMS43NDU5IGMgMTcuNDY0Miw0LjEyNjkgMzMuNDY0OSwxNS41Mzk3NiAzOS4zODQzLDI4LjA5MTczIDMuNjg1MSw3LjgxNDEgNC42MzczLDIyLjQ1NjY2IDIuMTE0LDMyLjUwNjM0IC00LjU5MDIsMTguMjgxODcgLTE3LjM2NTksMzMuODU4NzggLTM0Ljc4MTcsNDIuNDA4MDUgLTE1LjIwODcsNy40NjU4MiAtMjUuMzA0Niw5Ljc1NTkxIC00NC44MjgzLDEwLjE2ODU0IC0xMS42ODA1LDAuMjQ2ODYgLTE4LjgwODQsLTAuMDg0NCAtMjQuNDAyOSwtMS4xMzQgeiBNIDkxMS4wMTUyMyw0MTQuNzUgYyA2LjE3MTkxLC0zLjEyODM1IDguNDk5MjUsLTcuNDg0MTQgOC40MzEyMywtMTUuNzc5NjggLTAuMDY4NiwtOC4zNjcyNCAtMy4xNTgwMywtMTQuMzcxMjMgLTguOTQ2NDYsLTE3LjM4NjYgLTMuMzczMzIsLTEuNzU3MjYgLTYuMTczNzgsLTIuMTM1MDcgLTE3Ljg3NDgyLC0yLjQxMTQ4IGwgLTEzLjg3NDgzLC0wLjMyNzc2IDAuNjA1ODMsNi4zMjc3NiBjIDAuMzMzMjEsMy40ODAyNyAwLjg1NjYsMTAuMTUyNzYgMS4xNjMxLDE0LjgyNzc2IDAuMzA2NDksNC42NzUgMC43OTI2MSwxMC40MTI1IDEuMDgwMjYsMTIuNzUgbCAwLjUyMzAxLDQuMjUgaCAxMi4yMjY4MyBjIDEwLjY5Nzc2LDAgMTIuNzgxOTgsLTAuMjgxMzggMTYuNjY1ODUsLTIuMjUgeiBtIDIxMy4xMTg2NywxMTIuNjE1NDcgYyAwLjIwNzcsLTAuNDc2MDEgMS42MDcsLTMuMjAyMTEgMy4xMDk2LC02LjA1OCAzLjg4ODQsLTcuMzkwNTkgNy42NTkyLC0yMS4xOTMwMiA4LjM5MTEsLTMwLjcxNDk0IDEuNzI4NywtMjIuNDkwMTMgLTYuMDQ2OSwtNTAuNjU2MjUgLTE3LjczMjEsLTY0LjIzMTgyIC01LjA0NzUsLTUuODY0MDYgLTE0LjE5NDgsLTEyLjk0MDY2IC0xOC42NTI1LC0xNC40Mjk5OCAtNC4wOTM1LC0xLjM2NzY2IC00LjA4NSwtMi4xNjIxNCAwLjA0NCwtNC4xMzEzMyA1LjEwNTIsLTIuNDM0NTEgMTQuMDA5OSwtMTEuMTAyNDUgMTYuOTA5NiwtMTYuNDYwMDQgNC4zMjg1LC03Ljk5NzM3IDYuMDQwMywtMTUuNTI5OTUgNS42MDk5LC0yNC42ODQ3OCAtMC4zNjMxLC03LjcyMTg1IC0wLjc2MjEsLTkuMDY4NzEgLTUuNjMyNiwtMTkuMDEzNjQgLTAuMjMzLC0wLjQ3NTU5IDE2LjI2MDQsLTAuNjI5MjkgMzYuOTQ4OSwtMC4zNDQzMiA0MC4xMiwwLjU1MjYxIDQ2LjY2OTYsMS4yMTc5NyA2Mi4zNjk3LDYuMzM1OTggNC40LDEuNDM0MzMgMTAuMjUsMy43MzUxNiAxMyw1LjExMjk2IDE0LjcwMDIsNy4zNjUgMjkuNjYwNiwyMC45NDIwOCAzNy4zNjQzLDMzLjkwOTM0IDEzLjkwNTEsMjMuNDA1ODQgMTYuOTk4LDU0LjcwNDE1IDcuODY0Niw3OS41ODY2NSAtNy4xNjg0LDE5LjUyOTIzIC0yNC4wMzIxLDM2LjY0Mzg2IC00NC41NDQxLDQ1LjIwNjggLTE5LjQyODQsOC4xMTA2MSAtMjkuODcyLDkuNjE3NSAtNzEuMDU2NiwxMC4yNTI1NyAtMTkuMjA1OSwwLjI5NjE1IC0zNC4yMDUzLDAuMTQ4MTQgLTMzLjk5NDMsLTAuMzM1NDUgeiBtIDcyLjE4NjUsLTYwLjg2MDcxIGMgMTYuODY1NiwtNC4zOTI5MiAyNi4yNjczLC0xNS40ODM0MSAyNy4zODk0LC0zMi4zMDkzNiAxLjIzNTYsLTE4LjUyNjQzIC02LjI2MzcsLTM0LjU3NTMxIC0xOS44ODcsLTQyLjU1OTExIC03LjUxNzUsLTQuNDA1NTIgLTE1Ljc0MTYsLTUuOTQzNTIgLTMyLjMyMjgsLTYuMDQ0NzMgbCAtMTUsLTAuMDkxNiAwLjA0MywzLjUgYyAwLjA3NSw2LjA3MjEgMy41MDE4LDY4LjI1NjY1IDQuMDYzNiw3My43NSBsIDAuNTM2OCw1LjI1IGggMTQuNzE4IGMgOS44MzU2LDAgMTYuNjIyMiwtMC40OTYwMSAyMC40NTg1LC0xLjQ5NTI0IHogTSA3MDcuNzUsNTAxLjE4MzU4IDcwNSw1MDAuODY3MTYgdiAtNjUuODc0NTcgYyAwLC00NC42ODc2IC0wLjMzNTc3LC02Ni4wODIwNyAtMS4wNDM5OCwtNjYuNTE5NzcgLTIuNDY1MzksLTEuNTIzNyAtNi40NDAzNiwzLjY1ODc4IC0xOC4xOTI5OCwyMy43MTk2MyBDIDY3OC44OTczOSw0MDMuOTExNiA2NjkuNDM0NjIsNDIwLjAyNSA2NjQuNzM0NjYsNDI4IGwgLTguNTQ1MzgsMTQuNSAtMS4wNzE0MSwyNy43Mjg3NCBjIC0wLjU4OTI4LDE1LjI1MDggLTAuODA4NzMsMjguNDEzMyAtMC40ODc2NiwyOS4yNSBDIDY1NS4xNDQyNSw1MDAuODE4MjkgNjUxLjg0MDcyLDUwMSA2MjYuOTczMyw1MDEgaCAtMjguMjQwNjggbCAwLjcwNTUxLC0xNi43NSBjIDAuMzg4MDIsLTkuMjEyNSAxLjA5NzYzLC0yMi4wODMyIDEuNTc2OSwtMjguNjAxNTUgbCAwLjg3MTQxLC0xMS44NTE1NiAtNy4zMDU2OSwtMTMuMTQ4NDQgQyA1NzUuNjEyOCwzOTYuNTEwNzggNTY1LjEyNjUzLDM3OC4yNjk2NSA1NTIuNTk5NzYsMzU3LjYyMTQyIDU0OC45Njk4OSwzNTEuNjM4MjEgNTQ2LDM0Ni4zNTA3MSA1NDYsMzQ1Ljg3MTQyIDU0NiwzNDUuMzkyMTQgNTU4LjU0NDksMzQ1IDU3My44Nzc1NiwzNDUgYyAyMS4xMDQ0NywwIDI4LjExOTQsMC4zMDM3IDI4Ljg3Mjk5LDEuMjUgMC41NDc1LDAuNjg3NSA0LjE1OTU0LDggOC4wMjY3NiwxNi4yNSAzLjg2NzIyLDguMjUgOS41NzU1MSwyMC4zMDg1NCAxMi42ODUwOSwyNi43OTY3NiBsIDUuNjUzNzgsMTEuNzk2NzUgMTIuNTQ3NTgsLTI0Ljc5Njc1IGMgNi45MDExNiwtMTMuNjM4MjIgMTMuNDM2NzIsLTI2LjI1OTI2IDE0LjUyMzQ3LC0yOC4wNDY3NiBsIDEuOTc1ODksLTMuMjUgaCA3Ny43NjU2NSA3Ny43NjU2NSBsIDAuNjQ4MjQsMTEuMjUgYyAwLjM1NjU0LDYuMTg3NSAwLjY1MDI5LDE0LjA1NTYgMC42NTI3OSwxNy40ODQ2NiBsIDAuMDA1LDYuMjM0NjcgLTI4Ljc1LDAuMjY1MzMgLTI4Ljc1LDAuMjY1MzQgLTAuMjgyNjcsMTEuODU4MTcgYyAtMC4xODgwMyw3Ljg4NzggMC4xMDQwOSwxMi4zMjQxOSAwLjg3MjQ0LDEzLjI1IDAuOTMyMSwxLjEyMzExIDYuMTIyMzksMS4zOTE4MyAyNi44ODI5MywxLjM5MTgzIGggMjUuNzI3ODEgbCAwLjY0OTc1LDkuMTUzNjIgYyAwLjM1NzM2LDUuMDM0NSAwLjY0OTc0LDEyLjIzNDUgMC42NDk3NCwxNiBWIDQzOSBoIC0yNyAtMjcgdiAxMi40NjQ4MiBjIDAsMTEuMzAwMTQgMC4xODA3MywxMi41NjE1NCAxLjkzNDI2LDEzLjUgQyA3NjEuMTM1MSw0NjUuNjA3NDkgNzcyLjQ1NDU5LDQ2NiA3ODkuNzg3NTIsNDY2IGggMjcuOTE5MDEgbCAwLjY0NjczLDcuNjUwODggQyA4MTguNzA4OTcsNDc3Ljg1ODg2IDgxOSw0ODUuODcwOSA4MTksNDkxLjQ1NTQyIHYgMTAuMTUzNjYgbCAtNTQuMjUsLTAuMDU0NSBjIC0yOS44Mzc1LC0wLjAzIC01NS40ODc1LC0wLjE5NjkzIC01NywtMC4zNzA5NiB6IG0gLTE3OC4wODY4NiwtMy4zNDEzMiBjIC0wLjYzOTczLC0xLjczNjc2IC0yLjk2NDg5LC03LjY5OTI2IC01LjE2NzAyLC0xMy4yNSBMIDUyMC40OTIyNCw0NzQuNSBoIC0yOC40NDk4NiAtMjguNDQ5ODUgbCAtNi4wNDYyNiwxMC4zMzY5NSAtNi4wNDYyNywxMC4zMzY5NCAtMTcsLTAuODM2MDMgYyAtOS4zNSwtMC40NTk4MiAtMjIuNjk0OTksLTAuODM2NDUgLTI5LjY1NTUzLC0wLjgzNjk1IC04LjE1ODE2LC01LjllLTQgLTEyLjQ0ODY5LC0wLjM1NjI4IC0xMi4wNzM0NywtMS4wMDA5MSAwLjMyMDE0LC0wLjU1IDIuNDUzODIsLTMuNDc1IDQuNzQxNTIsLTYuNSAyLjI4NzcsLTMuMDI1IDUuODYyOTYsLTguMTgxNzUgNy45NDUwMywtMTEuNDU5NDUgNC4zMjA1LC02LjgwMTU1IDI3Ljc2MDgxLC01Mi4wMTE3NyA0OS42NDg3MywtOTUuNzU5NCAxMC44NTA3OCwtMjEuNjg3NTcgMTUuNjAyODMsLTMwLjIwMDIgMTcuNTg0NDMsLTMxLjUgMi4zOTM1OSwtMS41NzAwNSA1Ljc0MzIxLC0xLjgxNDQyIDI4LjI2MjM1LC0yLjA2MTg2IDMyLjE4MTgxLC0wLjM1MzYxIDI5Ljk3MzIyLC0xLjMyMzg1IDM2LjI1Nzc1LDE1LjkyODE1IDIuNDc0ODgsNi43OTM5MSAxMS41MjU1OCwzMy4yNzc1NiAyMC4xMTI2Niw1OC44NTI1NiA4LjU4NzA4LDI1LjU3NSAxOC43MDA2OCw1NC4yNjI1IDIyLjQ3NDY3LDYzLjc1IGwgNi44NjE4LDE3LjI1IGggLTI3LjkxNjgzIC0yNy45MTY4NCB6IG0gLTE5LjI0MTcsLTU4LjcxNTE1IGMgMC4yOTY3MSwtMC40ODAwOSAtMS4yMjkxMiwtNy45MDczNSAtMy4zOTA3NCwtMTYuNTA1MDIgLTIuMTYxNjMsLTguNTk3NjcgLTQuNjg3MzgsLTE5LjQ0NDYyIC01LjYxMjc5LC0yNC4xMDQzNCAtMC45MjU0MSwtNC42NTk3MiAtMi4wMzg2MSwtOC4yNTIxNyAtMi40NzM3OCwtNy45ODMyMiAtMC40MzUxNiwwLjI2ODk1IC0xLjU3MzYzLDIuODQ2MiAtMi41Mjk5Myw1LjcyNzIzIC0xLjc5NTc2LDUuNDEwMDcgLTguNTcxODQsMjEuNDgyNzEgLTE0LjcxODk1LDM0LjkxMjgzIC0xLjkzMiw0LjIyMTAzIC0zLjI1MzgsNy45MzM1MyAtMi45MzczMyw4LjI1IDAuOTM3NjIsMC45Mzc2MiAzMS4wNzUxOCwwLjY1NDQ3IDMxLjY2MzUyLC0wLjI5NzQ4IHoiLz48L3N2Zz4=",EX_AR=3.847;
 try{Object.assign(S,JSON.parse(localStorage.getItem("l3dhook3")||"{}"))}catch(e){}
+S.example=false;
 const save=()=>{try{localStorage.setItem("l3dhook3",JSON.stringify(S))}catch(e){}};
 const money=n=>"$"+n.toFixed(2);
 
@@ -287,9 +289,12 @@ function calc(){
 }
 function tot(each,setup){
   const q=Math.max(1,Math.min(500,S.q|0||1));
-  const goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=S.sk?(goods+(ship||0))*P.pst:0;
+  const goods=each*q+setup, ship=S.ship==="ship"?shipCost(q):0, pst=taxed()?goods*P.pst:0;
   return{q,setup,goods,ship,pst,total:goods+(ship||0)+pst};
 }
+
+/* pickup is in Estevan, so it always has PST; shipped orders only when the buyer is in Saskatchewan */
+function taxed(){return S.sk||S.ship!=="ship"}
 
 /* Logo: trim empty margins, clear a white background, measure its shape */
 function prepLogo(url){
@@ -371,7 +376,7 @@ function render(){
   $("tfields").hidden=S.tmode!=="custom";
   $("lfields").hidden=!logo;$("lone").hidden=S.lmode!=="one";$("lfull").hidden=S.lmode!=="full";$("ln").value=S.ln;
   ["t1","nm","co","em","ph","nt"].forEach(k=>{if($(k).value!==S[k])$(k).value=S[k]});
-  $("q").value=c.q;$("sk").checked=S.sk;$("lrepeat").checked=S.repeat;
+  $("q").value=c.q;$("sk").checked=taxed();$("sk").disabled=S.ship!=="ship";$("lrepeat").checked=S.repeat;
   $("c1").textContent=S.t1.length+"/26";
   withExample(()=>layout(c));
   $("exbtn").textContent=S.example?"Back to my design":"See an example: LAYER3D logo";
@@ -380,17 +385,19 @@ function render(){
   if(c.hasText)parts.push("text $0.50");if(c.hasLogo)parts.push("logo $1");if(c.extra)parts.push(c.extra+" extra colour"+(c.extra>1?"s":"")+" $"+(c.extra*P.color).toFixed(2));
   $("brk").textContent=parts.join(" + ");
   $("tot").textContent=c.ship===null?"Total: we'll quote shipping":"Total "+money(c.total);
-  $("totnote").textContent=c.q+" hook"+(c.q>1?"s":"")+(S.sk?", PST incl.":"")+(S.ship==="ship"?", shipping incl.":", pickup");
+  $("totnote").textContent=c.q+" hook"+(c.q>1?"s":"")+(taxed()?", PST incl.":"")+(S.ship==="ship"?", shipping incl.":", pickup");
   const chips=S.example?["Example: black hook","LAYER3D logo in white"]:[COLORS[S.hook][0]+" hook"];
   if(!S.example){if(c.hasText)chips.push(S.tc===S.hook?"Engraved text":COLORS[S.tc][0]+" text");if(c.hasLogo)chips.push(S.lmode==="one"?(S.lc===S.hook?"Engraved logo":COLORS[S.lc][0]+" logo"):S.ln+"-colour logo")}
   $("chips").innerHTML=chips.map(t=>`<span class="chip">${t}</span>`).join("");
-  const L=[[`Hook × ${c.q} @ ${money(c.each)}`,money(c.each*c.q)]];
-  if(c.setup)L.push(["Logo design (one time)",money(c.setup)]);
-  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",c.ship===null?"Quote":money(c.ship||0)]);
-  if(S.sk)L.push(["PST 6%",money(c.pst)]);
-  $("lines").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td>${c.ship===null?money(c.goods+c.pst)+" + ship":money(c.total)}</td></tr>`;
-  const sub=`Hook order: ${c.q} × ${COLORS[S.hook][0]}${c.hasText?" – "+S.t1.trim():""}`;
-  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(c));
+  /* the order itself is always the customer's own design, never the example */
+  const o=calc();
+  const L=[[`Hook × ${o.q} @ ${money(o.each)}`,money(o.each*o.q)]];
+  if(o.setup)L.push(["Logo design (one time)",money(o.setup)]);
+  L.push([S.ship==="ship"?"Shipping":"Pickup in Estevan",o.ship===null?"Quote":money(o.ship||0)]);
+  if(taxed())L.push(["PST 6%",money(o.pst)]);
+  $("lines").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+`<tr class="sum"><td>Estimated total</td><td>${o.ship===null?money(o.goods+o.pst)+" + ship":money(o.total)}</td></tr>`;
+  const sub=`Hook order: ${o.q} × ${COLORS[S.hook][0]}${o.hasText?" – "+S.t1.trim():""}`;
+  $("mail").href="mailto:layer3dsask@gmail.com?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(summary(o));
   save();
 }
 
@@ -401,7 +408,7 @@ function summary(c){
     "HEADREST HOOK ORDER",
     "Hook colour: "+COLORS[S.hook][0],
     "Text: "+(c.hasText?S.t1.trim()+" ("+(S.tc===S.hook?"engraved":COLORS[S.tc][0])+")":"none"),
-    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?(S.lc===S.hook?"engraved":COLORS[S.lc][0]):S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $50 design)"):"none"),
+    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?(S.lc===S.hook?"engraved":COLORS[S.lc][0]):S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $40 design)"):"none"),
     "Price per hook: "+money(c.each),
     "Quantity: "+c.q,
     "Delivery: "+(S.ship==="ship"?"Ship":"Pickup in Estevan"),
@@ -414,12 +421,12 @@ function summary(c){
 }
 
 document.addEventListener("input",e=>{
-  const id=e.target.id;
+  const id=e.target.id;S.example=false;
   if(["t1","nm","co","em","ph","nt"].includes(id)){S[id]=e.target.value;if(id==="t1")S.example=false;render()}
   else if(id==="q"){S.q=parseInt(e.target.value)||1;render()}
 });
 document.addEventListener("change",e=>{
-  const t=e.target;
+  const t=e.target;S.example=false;
   if(t.name==="tmode"){S.tmode=t.value;S.example=false;render()}
   if(t.name==="lmode"){S.lmode=t.value;render()}
   if(t.name==="ship"){S.ship=t.value;render()}
@@ -428,8 +435,8 @@ document.addEventListener("change",e=>{
   if(t.id==="lrepeat"){S.repeat=t.checked;render()}
 });
 $("exbtn").onclick=()=>{S.example=!S.example;render()};
-$("qm").onclick=()=>{S.q=Math.max(1,S.q-1);render()};
-$("qp").onclick=()=>{S.q=Math.min(500,S.q+1);render()};
+$("qm").onclick=()=>{S.example=false;S.q=Math.max(1,S.q-1);render()};
+$("qp").onclick=()=>{S.example=false;S.q=Math.min(500,S.q+1);render()};
 $("lf").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
@@ -466,6 +473,7 @@ function showThanks(rec,paid){
 $("send").onclick=async()=>{
   const c=calc();
   if(!S.nm.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.em.trim())){$("msg").textContent="Please add your name and a valid email so we can send your proof.";$(!S.nm.trim()?"nm":"em").focus();return}
+  if(S.tmode==="custom"&&!S.t1.trim()){$("msg").textContent="Type your text for the hook, or pick No text.";$("t1").focus();return}
   $("send").disabled=true;$("send").textContent="Sending…";
   try{
     const fd=new FormData();
@@ -480,7 +488,7 @@ $("send").onclick=async()=>{
     /* then hand over to Square checkout for the live total; the price is recalculated on the server */
     let url=null;
     try{
-      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),hook:S.hook,text:c.hasText,tc:S.tc,logo:c.hasLogo,lmode:S.lmode,ln:+S.ln,lc:S.lc,repeat:S.repeat,q:c.q,ship:S.ship,sk:S.sk,summary:summary(c)})});
+      const pr=await fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,name:S.nm.trim(),email:S.em.trim(),hook:S.hook,text:c.hasText,tc:S.tc,logo:c.hasLogo,lmode:S.lmode,ln:+S.ln,lc:S.lc,repeat:S.repeat,q:c.q,ship:S.ship,sk:taxed(),summary:summary(c)})});
       const j=await pr.json().catch(()=>({}));
       if(pr.ok)url=j.url||null;else console.warn("Checkout unavailable",pr.status,j);
     }catch(e){console.warn("Checkout unavailable",e)}

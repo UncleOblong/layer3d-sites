@@ -168,7 +168,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;margin:4px 0 10px;
         <div class="field"><label for="oQty">Quantity</label><input type="number" id="oQty" min="1" max="50" step="1" value="1"></div>
         <div class="field"><label>Delivery</label><div class="radio"><label><input type="radio" name="oShip" value="ship" checked> Ship it (Canada Post)</label><label><input type="radio" name="oShip" value="pickup"> Pick up in Estevan</label></div></div>
       </div>
-      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="oSk"> I'm in Saskatchewan (PST applies)</label></div>
+      <div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="oSk"> I'm in Saskatchewan (PST applies, always added for pickup)</label></div>
       <div class="row">
         <div class="field"><label for="oName">Name</label><input type="text" id="oName" autocomplete="name" maxlength="80"></div>
         <div class="field"><label for="oEmail">Email</label><input type="text" id="oEmail" autocomplete="email" inputmode="email" maxlength="120"></div>
@@ -211,6 +211,7 @@ let currentTotal = null;
 let ord = {qty:1, ship:'ship', sk:false, name:'', email:''};
 try { Object.assign(ord, JSON.parse(localStorage.getItem(KEY + '-o') || '{}')); } catch (e) {}
 function quote(){
+  $('oSk').disabled = ord.ship === 'pickup'; $('oSk').checked = !!ord.sk || ord.ship === 'pickup';
   const btn = $('download'); btn.disabled = true; $('oBlock').hidden = true; currentTotal = null;
   if (!result){ $('oTotal').textContent = '–'; $('oEach').textContent = ''; $('oShipNote').textContent = ''; return; }
   const n = Math.max(1, Math.round(+ord.qty || 1));
@@ -219,7 +220,7 @@ function quote(){
   const d = result.dims, sh = ord.ship === 'pickup' ? {quote:false, cents:0, boxes:[]} : L3DShip.estimate([d.x, d.y, d.z], n);
   if (sh.quote){ $('oTotal').textContent = '–'; $('oEach').textContent = '';
     $('oBlock').hidden = false; $('oBlock').textContent = 'This one is too big for our flat-rate boxes. Contact us and we will quote shipping, or choose pickup.'; return; }
-  const t = L3DPrice.orderCents({grams: result.grams, qty: n, shipCents: sh.cents, sk: !!ord.sk});
+  const t = L3DPrice.orderCents({grams: result.grams, qty: n, shipCents: sh.cents, sk: !!ord.sk || ord.ship === 'pickup'});
   $('oTotal').textContent = money(t.total); currentTotal = t.total;
   $('oEach').textContent = n > 1 ? `${n} jigs` : '1 jig';
   $('oShipNote').textContent = ord.ship === 'pickup' ? 'Pickup in Estevan, no shipping charge.' :
