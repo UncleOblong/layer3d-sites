@@ -52,7 +52,7 @@ export default async req=>{
   const d=built.r.dims;
   let shipC=0;
   if(ship){const s=L3DShip.estimate([d.x,d.y,d.z],q);if(s.quote)return json({error:"shipping quote",message:"this one needs a shipping quote, please contact us or choose pickup"},409);shipC=s.cents}
-  const t=L3DPrice.orderCents({grams:built.r.grams,copeOD:b.product==="cope"?params.bOD/IN:0,qty:q,shipCents:shipC,sk});
+  const t=L3DPrice.orderCents({grams:built.r.grams,[b.product==="cope"?"copeOD":"threeOD"]:(b.product==="cope"?params.bOD:params.pOD)/IN,qty:q,shipCents:shipC,sk});
   // the page shows its own total: if ours is different, stop so nobody pays a price they didn't see
   if(b.total!=null&&b.total!==""&&Math.abs((+b.total)-t.total)>2)return json({error:"price",total:t.total,message:"price changed"},409);
   const items=[{name:P.name,quantity:String(q),base_price_money:money(t.each),note:clean(b.summary,1900)}];

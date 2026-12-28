@@ -220,7 +220,7 @@ function quote(){
   const d = result.dims, sh = ord.ship === 'pickup' ? {quote:false, cents:0, boxes:[]} : L3DShip.estimate([d.x, d.y, d.z], n);
   if (sh.quote){ $('oTotal').textContent = '–'; $('oEach').textContent = '';
     $('oBlock').hidden = false; $('oBlock').textContent = 'This one is too big for our flat-rate boxes. Contact us and we will quote shipping, or choose pickup.'; return; }
-  const t = L3DPrice.orderCents({grams: result.grams, qty: n, shipCents: sh.cents, sk: !!ord.sk || ord.ship === 'pickup'});
+  const t = L3DPrice.orderCents({grams: result.grams, threeOD: result.params.pOD / IN, qty: n, shipCents: sh.cents, sk: !!ord.sk || ord.ship === 'pickup'});
   $('oTotal').textContent = money(t.total); currentTotal = t.total;
   $('oEach').textContent = n > 1 ? `${n} jigs` : '1 jig';
   $('oShipNote').textContent = ord.ship === 'pickup' ? 'Pickup in Estevan, no shipping charge.' :
