@@ -22,7 +22,7 @@
   const COPE = [[1.315, 25, 1500], [1.660, 31, 1600], [1.900, 35, 1750], [2.375, 45, 1950], [2.875, 55, 2150],
     [3.500, 70, 2450], [4.000, 82, 2800], [4.500, 95, 3150], [5.563, 126, 3750], [6.625, 160, 4600]];
   // his three-cope jig prices (the Square store's 3-in-1 listing, 2026-12-28), same layout: grams of the default jig
-  const THREE = [[1.315, 24, 1200], [1.660, 31, 1400], [1.900, 36, 1500], [2.375, 47, 1700], [2.875, 59, 2000],
+  const THREE = [[1.315, 24, 1500], [1.660, 31, 1600], [1.900, 36, 1750], [2.375, 47, 1950], [2.875, 59, 2150],
     [3.500, 77, 2600], [4.000, 93, 3000], [4.500, 111, 3500], [5.563, 153, 4650], [6.625, 202, 6000]];
   // both tools: Kody's price for the pipe size (in between: straight line). An angled or taller tool more than 5% over the plain
   // tool's weight adds the formula's cost for the extra; pipe outside his sizes moves from the nearest end by the formula.
