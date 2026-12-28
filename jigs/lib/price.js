@@ -32,14 +32,23 @@
     const ref = (a[1] + t * (b[1] - a[1])) * 1.05, base = a[2] + t * (b[2] - a[2]);
     return up(base + Math.max(0, pieceCents(grams) - pieceCents(ref)));
   }
+  // three-cope jig: priced by its model weight on the same scale as Kody's cope prices (2026-12-27); past either end, the formula's cost
+  function threeCents(grams) {
+    const step = RATES.round * 100, up = c => Math.ceil(c / step - 1e-6) * step;
+    const lo = COPE[0], hi = COPE[COPE.length - 1], end = grams < lo[1] ? lo : grams > hi[1] ? hi : null;
+    if (end) return up(end[2] + pieceCents(grams) - pieceCents(end[1]));
+    let i = 1; while (i < COPE.length - 1 && grams > COPE[i][1]) i++;
+    const a = COPE[i - 1], b = COPE[i];
+    return up(a[2] + (grams - a[1]) / (b[1] - a[1]) * (b[2] - a[2]));
+  }
   // PST in cents on the goods, half cents to the even cent like Square
   const pstCents = goods => { const x = Math.round(goods * RATES.pst * 100), f = Math.floor(x / 100), r = x % 100; return r > 50 || (r === 50 && f % 2) ? f + 1 : f; };
   // order total in cents: pieces + shipping (null = quote later). PST when sk, on the pieces only: separately listed shipping isn't taxable (Sask. IN 2023-04)
   function orderCents({ grams, copeOD, qty, shipCents, sk }) {
-    const n = Math.max(1, Math.round(qty || 1)), each = copeOD ? copeCents(grams, copeOD) : pieceCents(grams); // copeOD (in) for the cope tool only
+    const n = Math.max(1, Math.round(qty || 1)), each = copeOD ? copeCents(grams, copeOD) : threeCents(grams); // copeOD (in) for the cope tool only
     const goods = each * n, ship = shipCents || 0, pst = sk ? pstCents(goods) : 0;
     return { each, goods, ship: shipCents, pst, total: goods + ship + pst };
   }
-  const api = { RATES, pieceCents, copeCents, orderCents };
+  const api = { RATES, pieceCents, copeCents, threeCents, orderCents };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.L3DPrice = api;
 })(typeof window !== 'undefined' ? window : globalThis);
