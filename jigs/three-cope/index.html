@@ -144,7 +144,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px;margin:4px 0 10px;
         <div class="field"><label for="clear">Bore clearance per side (mm)</label><input type="number" id="clear" min="0" max="5" step="0.05"></div>
         <div class="field"><label for="wall">Sleeve wall (mm)</label><input type="number" id="wall" min="1.2" max="10" step="0.1"></div>
         <div class="field"><label for="minKnuckles">Fewest hinge knuckles</label><input type="number" id="minKnuckles" min="3" max="20" step="1"></div>
-        <div class="field"><label for="flat">Flat on the bottom for the bed (mm)</label><input type="number" id="flat" min="0" max="5" step="0.1"></div>
+        <div class="field"><label for="flat">Flat on the bottom for the bed (mm), 0.4 for 1" pipe and under</label><input type="number" id="flat" min="0" max="5" step="0.1"></div>
         <div class="field"><label for="pinD">Hinge hole (mm)</label><input type="number" id="pinD" min="1" max="5" step="0.05"></div>
         <div class="field"><label for="kGap">Knuckle gap (mm)</label><input type="number" id="kGap" min="0.1" max="1.5" step="0.05"></div>
         <div class="field"><label for="split">Split gap (mm)</label><input type="number" id="split" min="0.2" max="2" step="0.05"></div>
@@ -340,6 +340,9 @@ const fmtA = a => G.fmtDeg(+a);
 // w: 'p' = the pipe the jig wraps, 'q' = header the copes land on, 'b' = branch that fits the outlet
 const selOf = w => { const s = state[w + 'Size']; return w !== 'p' && s === 'same' ? state.pSize : s; };
 const odOf = w => { if (w !== 'p' && state[w + 'Size'] === 'same') return odOf('p'); return state[w + 'Size'] === 'custom' ? +state[w + 'Od'] : byName(state[w + 'Size'])?.od; };
+// bed flat: 0.4 mm on pipe up to 1" nominal (1.315 OD), 1 mm above (Kody 2026-12-27). A typed-in value other than these two is left alone.
+const autoFlat = () => +odOf('p') <= 1.32 ? 0.4 : 1;
+const syncFlat = () => { if ([0.4, 1].includes(+state.flat)) { state.flat = autoFlat(); $('flat').value = state.flat; } };
 const wallOf = w => w === 'p' || state[w + 'Size'] === 'same' ? +state.pWall : +state[w + 'Wall'];
 const tagOf = w => { const s = selOf(w); return s === 'custom' ? G.frac(+odOf(w)) : (byName(s)?.tag || G.frac(+odOf(w))); };
 const wallTxt = w => (+w).toFixed(3).replace(/^0/, '');
@@ -413,11 +416,11 @@ function bind(){
   fillSelect('pSize', G.SIZES); fillSelect('qSize', G.SIZES, '<option value="same">Same as the pipe</option>'); fillSelect('bSize', G.SIZES, '<option value="same">Same as the pipe</option>');
   if (state.pSize !== 'custom' && !byName(state.pSize)) state.pSize = DEF_P;
   for (const k of ['qSize','bSize']) if (!['custom','same'].includes(state[k]) && !byName(state[k])) state[k] = 'same';
-  putAll();
-  $('pSize').addEventListener('change', () => { state.pSize = $('pSize').value; const s = byName(state.pSize); if (s){ state.pWall = s.wall; state.pOd = s.od; $('pWall').value = s.wall; $('pOd').value = s.od; } showCustom(); schedule(); });
+  putAll(); syncFlat();
+  $('pSize').addEventListener('change', () => { state.pSize = $('pSize').value; const s = byName(state.pSize); if (s){ state.pWall = s.wall; state.pOd = s.od; $('pWall').value = s.wall; $('pOd').value = s.od; } syncFlat(); showCustom(); schedule(); });
   $('qSize').addEventListener('change', () => { state.qSize = $('qSize').value; const s = byName(state.qSize); if (s){ state.qOd = s.od; $('qOd').value = s.od; } showCustom(); schedule(); });
   $('bSize').addEventListener('change', () => { state.bSize = $('bSize').value; const s = byName(state.bSize); if (s){ state.bWall = s.wall; state.bOd = s.od; $('bWall').value = s.wall; $('bOd').value = s.od; } showCustom(); schedule(); });
-  for (const id of NUM) $(id).addEventListener('input', () => { const v = $(id).value; if (v === '' || !isFinite(+v)) return; state[id] = +v; schedule(); });
+  for (const id of NUM) $(id).addEventListener('input', () => { const v = $(id).value; if (v === '' || !isFinite(+v)) return; state[id] = +v; if (id === 'pOd') syncFlat(); schedule(); });
   for (const id of ['copeRef','holeRef']) $(id).addEventListener('change', () => { state[id] = $(id).value; schedule(); });
   for (const id of ['line1','line2','brand']) $(id).addEventListener('input', () => { state[id] = $(id).value; schedule(); });
   for (const id of ['label','logo','marks']) $(id).addEventListener('change', () => { state[id] = $(id).checked; schedule(); });
@@ -425,7 +428,7 @@ function bind(){
     $(id + 'R').addEventListener('input', () => { state[id] = +$(id + 'R').value; $(id).value = state[id]; schedule(); });
     $(id).addEventListener('input', () => { const v = +$(id).value; if (!v || v < 15 || v > 90) return; state[id] = v; $(id + 'R').value = v; schedule(); });
   }
-  $('resetAdv').onclick = () => { Object.assign(state, ADV); putAll(); schedule(); };
+  $('resetAdv').onclick = () => { Object.assign(state, ADV); putAll(); syncFlat(); schedule(); };
   $('form').addEventListener('submit', e => e.preventDefault());
   $('download').addEventListener('click', async () => {
     if (!result || result.tooTall || $('download').disabled) return;

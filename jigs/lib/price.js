@@ -3,8 +3,8 @@
 (function (root) {
   'use strict';
   const RATES = {
-    filPerKg: 30, waste: 0.08,          // filament $/kg, waste/purge
-    printerPerHr: 3, gramsPerHr: 25,    // printer rate and the speed the internal tools use for time
+    filPerKg: 25, waste: 0.08,          // filament $/kg, waste/purge
+    printerPerHr: 5, gramsPerHr: 25,    // printer rate and the speed the internal tools use for time
     kWhPrice: 0.155, kW: 0.15,          // electricity
     procMin: 10, procPerHr: 40,         // processing minutes per piece and rate
     overhead: 0.05, margin: 0.0,        // margin: ask Kody (default 0 like the calculator)
