@@ -10,7 +10,7 @@
 <style>
 /* VOICE: a straight-talking shop counter, practical and confident.
    IDEA: the hook sitting on the truck seat as the order ticket.
-   PICTURE: big live preview of the hook on a headrest, updates as you choose.
+   PICTURE: the real hook in 3D, drag to turn it, updates as you choose.
    COLOUR and TYPE: truck-cab charcoal, hi-vis yellow accent, Barlow Condensed like jobsite signage.
    LAYOUT: preview + live price left, choices right; order ticket below; stacks on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121314);--panel:light-dark(#ffffff,#1c1e20);--ink:light-dark(#17191b,#eceae4);--mute:light-dark(#5d6166,#a2a5a9);--line:light-dark(#dcdad3,#2f3235);--cab:light-dark(#24272b,#0b0c0d);--vis:#f5c400;--vis-ink:#17191b}
@@ -32,7 +32,18 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margi
 .brand{display:inline-block;background:var(--vis);color:var(--vis-ink);font:700 15px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:4px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
 .stage{background:var(--cab);border-radius:0 0 18px 18px;padding:0 0 20px;position:sticky;top:12px}
-.stage svg{display:block;width:100%;height:auto;max-height:62vh}
+.stage{overflow:hidden}
+.top{padding-bottom:22px!important}
+.view{position:relative;aspect-ratio:5/4;width:100%;max-height:60vh;background:radial-gradient(circle at 48% 40%,#f1f2f3,#b3b8bd 95%)}
+.view canvas,.view svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view canvas{touch-action:pan-y;cursor:grab;opacity:0}.view canvas:active{cursor:grabbing}
+.view.on canvas{opacity:1}.view.on svg{visibility:hidden}.view.on svg *{visibility:hidden}
+.view canvas:focus-visible{outline:3px solid var(--vis);outline-offset:-3px}
+.view p{position:absolute;left:14px;right:14px;top:10px;margin:0;font-size:13px;color:#3b4046;pointer-events:none}
+.looks[hidden]{display:none!important}
+.looks{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
+.looks button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #4a4f55;background:#33373c;color:#f1efe8;font:600 15px Barlow,sans-serif;cursor:pointer}
+.looks button[aria-pressed=true]{border-color:var(--vis)}.looks button:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
 .price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:14px 20px 0;color:#f1efe8}
 .price .big{font:800 clamp(38px,6vw,56px)/1 "Barlow Condensed",sans-serif;color:var(--vis);white-space:nowrap}
 .price small{color:#b9bcc0;font-size:14px}
@@ -82,6 +93,7 @@ textarea{min-height:84px;resize:vertical}
 <main class="band" style="padding-top:0">
 <div class="wrap grid">
   <section class="stage" aria-label="Preview and price">
+    <div class="view" id="view">
     <svg id="pv" viewBox="-82 -54 164 112" role="img" aria-label="Preview of your hook">
       <defs>
         <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
@@ -96,7 +108,6 @@ textarea{min-height:84px;resize:vertical}
         </filter>
         <path id="hookShape" d="M63.91 -11.90L63.69 -12.45L63.27 -13.02L62.72 -13.46L62.08 -13.74L60.70 -14.14L60.00 -14.22L59.19 -14.07L58.37 -13.62L49.80 -5.44L49.38 -4.92L49.04 -4.08L48.99 -3.19L49.42 -1.35L49.88 -0.53L50.38 -0.04L50.89 0.25L52.83 0.82L53.41 0.84L53.88 0.77L54.43 0.57L54.93 0.25L63.79 -8.27L64.17 -8.96L64.33 -9.85L64.28 -10.41ZM47.13 42.99L46.34 43.32L45.48 43.43L24.68 43.43L24.13 43.38L23.45 43.19L22.51 42.61L21.95 41.98L21.62 41.37L8.43 8.73L7.80 7.71L7.10 7.01L6.08 6.39L5.14 6.08L4.15 5.97L-39.02 5.97L-39.81 6.04L-40.77 6.31L-41.48 6.67L-42.27 7.27L-42.91 8.03L-43.38 8.91L-46.58 16.82L-47.26 17.75L-48.20 18.38L-48.89 18.60L-49.55 18.67L-64.88 18.67L-65.58 18.59L-66.12 18.41L-66.97 17.90L-67.55 17.27L-67.95 16.51L-68.15 15.54L-68.15 -5.26L-68.07 -5.96L-67.89 -6.50L-67.38 -7.35L-66.75 -7.93L-65.86 -8.37L-64.88 -8.53L43.05 -8.53L44.23 -8.68L45.33 -9.12L46.29 -9.83L55.54 -18.68L56.04 -19.30L56.51 -20.18L56.78 -21.14L56.85 -21.94L56.85 -40.27L57.00 -41.12L57.37 -41.90L57.82 -42.46L58.38 -42.91L59.02 -43.23L59.72 -43.40L64.99 -43.43L65.56 -43.35L66.11 -43.18L66.86 -42.75L67.55 -42.02L67.95 -41.26L68.15 -40.27L68.15 -6.04L67.96 -4.94L67.50 -4.08L57.92 5.15L57.23 5.62L56.58 5.86L55.74 5.97L29.68 5.97L28.70 6.07L27.76 6.38L27.23 6.66L26.59 7.13L25.81 8.01L20.02 17.27L19.65 17.99L19.41 18.75L19.31 19.95L19.41 20.75L19.57 21.33L25.23 35.32L25.73 36.18L26.40 36.91L27.22 37.48L28.13 37.88L28.71 38.01L29.50 38.08L39.19 38.08L40.20 37.92L41.16 37.55L42.01 36.98L42.71 36.24L43.15 35.55L43.52 34.60L43.68 33.59L43.69 28.61L43.76 28.23L43.92 27.92L44.38 27.52L44.93 27.37L47.60 27.38L47.98 27.47L48.32 27.67L48.64 28.07L48.78 28.61L48.77 40.42L48.59 41.26L48.27 41.90L47.71 42.56Z"/>
       </defs>
-      <rect x="-82" y="-54" width="164" height="112" fill="#24272b"/>
       <ellipse cx="2" cy="50" rx="62" ry="4" fill="url(#floor)"/>
       <use href="#hookShape" transform="translate(.6 1.8)" fill="#000" opacity=".55" fill-rule="evenodd"/>
       <use href="#hookShape" id="hk" fill="#1d1d1f" fill-rule="evenodd"/>
@@ -104,8 +115,10 @@ textarea{min-height:84px;resize:vertical}
       <use href="#hookShape" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".35"/>
       <image id="logo" x="-52" y="-6" width="100" height="9.4" preserveAspectRatio="xMidYMid meet" filter="url(#mono2)" visibility="hidden"/>
       <g id="txt" filter="url(#raise)" font-family="'Barlow Condensed',sans-serif" font-weight="800"></g>
-      <text x="-74" y="-44" font-family="Barlow,sans-serif" font-size="4" fill="#9ea2a6">Actual shape · 138 × 88 mm · 22 mm thick</text>
     </svg>
+    <canvas id="pv3" tabindex="0" role="img" aria-label="3D preview of your hook. Drag, or use the left and right arrow keys, to turn it."></canvas>
+    <p id="vnote">Loading the 3D model…</p></div>
+    <div class="looks" id="looks" hidden><button type="button" data-v="angle" aria-pressed="true">Angle</button><button type="button" data-v="front" aria-pressed="false">Front</button><button type="button" data-v="back" aria-pressed="false">Back</button></div>
     <div class="price"><div><div class="big" id="each">$10.60</div><small>per hook</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot">Total $0</div><small id="totnote">before shipping</small></div></div>
     <div id="brk" style="padding:6px 20px 0;color:#b9bcc0;font-size:14px"></div>
     <div class="chips" id="chips"></div>
@@ -137,10 +150,10 @@ textarea{min-height:84px;resize:vertical}
 
     <div class="card">
       <h2>3. Company logo <span>+$1.00</span></h2>
-      <p class="hint">Upload your logo and we'll size it as big as it fits on the arm. Engraved in the hook colour, or printed in colour: one colour is included, and each extra colour is +$0.50. There's a one-time $40 design charge for a new logo. The preview is a rough guide: we'll email you a proof of your design before anything prints.</p>
+      <p class="hint">Upload your logo and we'll size it as big as it fits on the arm. Engraved in the hook colour, or printed in colour: one colour is included, and each extra colour is +$0.50. A new logo has a one-time $40 design charge. After that you can use it again with no design charge, even on our other products. The preview is a rough guide: we'll email you a proof of your design before anything prints.</p>
       <label class="drop" id="drop"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lthumb" alt="" hidden><span id="ltext"><b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span></span></label>
       <button class="linkbtn" id="lclear" hidden>Remove logo</button>
-      <label class="check"><input type="checkbox" id="lrepeat"> I've ordered with this logo before (skip the $40 design charge)</label>
+      <label class="check"><input type="checkbox" id="lrepeat"> Layer3D already has this logo from an earlier order, for any product (no $40 design charge)</label>
       <div id="lfields" hidden>
         <label class="f">Logo colours</label>
         <div class="seg">
@@ -257,7 +270,7 @@ const COLORS=[["Black","#1d1d1f"],["White","#efefeb"],["Grey","#8a8e93"],["Red",
 const P={base:10.6,text:.5,logo:1,color:.5,setup:40,pst:.06};
 const TIERS=[[12,25],[21,30],[40,35],[70,40]];
 /* Arm strip on the real hook, in mm (preview coordinates) */
-const ARM={left:-42,right:46,hookC:16.9,mid:-1.25,h:10.1,fs:10,gap:2.5};
+const ARM={left:-42,right:46,hookC:16.9,mid:-1.25,h:10.1,fs:14,gap:2.5};
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
 let S={hook:0,tc:0,lc:0,lmode:"one",ln:2,example:false,tmode:"none",t1:"",q:1,ship:"pickup",sk:true,repeat:false,nm:"",co:"",em:"",ph:"",nt:""};
@@ -325,14 +338,16 @@ function prepLogo(url){
 
 function layout(c){
   const g=$("txt"),im=$("logo");
+  const face=[];
   g.innerHTML="";im.setAttribute("visibility","hidden");
   const t=c.hasText?S.t1.trim().toUpperCase():"";
-  if(!t&&!c.hasLogo)return;
+  if(!t&&!c.hasLogo){face3d(face);return}
+  const F=/[À-Þ]/.test(t)?11.5:ARM.fs;   /* accents need headroom */
   const full=ARM.right-ARM.left, half=Math.min(ARM.hookC-ARM.left,ARM.right-ARM.hookC);
   let el=null,tw=0;
   if(t){
-    el=document.createElementNS(NS,"text");el.setAttribute("font-size",ARM.fs);if(S.tc===S.hook){el.setAttribute("fill","#000");el.setAttribute("fill-opacity",".42");el.setAttribute("filter","url(#engr)")}else el.setAttribute("fill",COLORS[S.tc][1]);el.textContent=t;g.appendChild(el);
-    try{tw=el.getComputedTextLength()}catch(e){tw=t.length*ARM.fs*.42}
+    el=document.createElementNS(NS,"text");el.setAttribute("font-size",F);if(S.tc===S.hook){el.setAttribute("fill","#000");el.setAttribute("fill-opacity",".42");el.setAttribute("filter","url(#engr)")}else el.setAttribute("fill",COLORS[S.tc][1]);el.textContent=t;g.appendChild(el);
+    try{tw=el.getComputedTextLength()}catch(e){tw=t.length*F*.42}
   }
   let lh=c.hasLogo?ARM.h:0, lw=c.hasLogo?lh*logoAR:0;
   if(c.hasLogo&&!t&&lw>full){lw=full;lh=full/logoAR}
@@ -340,7 +355,7 @@ function layout(c){
   let W=lw+gap+tw, s=1, cx;
   if(W<=2*half)cx=ARM.hookC;
   else{cx=(ARM.left+ARM.right)/2; if(W>full)s=Math.max(.72,full/W)}
-  lw*=s;lh*=s;const fs=ARM.fs*s;let twS=tw*s;
+  lw*=s;lh*=s;const fs=F*s;let twS=tw*s;
   const room=full-lw-gap;
   if(twS>room){twS=room}
   W=lw+gap+twS;
@@ -351,13 +366,61 @@ function layout(c){
     im.setAttribute("filter",S.lmode==="one"?"url(#mono2)":"");
     const eng=S.lmode==="one"&&S.lc===S.hook;
     $("flood2").setAttribute("flood-color",eng?"#000":COLORS[S.lc][1]);$("flood2").setAttribute("flood-opacity",eng?".42":"1");
+    face.push({logo,mono:S.lmode==="one",hex:COLORS[S.lc][1],engraved:eng,x,y:ARM.mid-lh/2,w:lw,h:lh});
     x+=lw+gap;
   }
   if(el){
     el.setAttribute("x",x);el.setAttribute("y",ARM.mid+fs*.36);el.setAttribute("font-size",fs);
     if(twS<tw*s-.01){el.setAttribute("textLength",twS);el.setAttribute("lengthAdjust","spacingAndGlyphs")}
+    face.push({text:t,hex:COLORS[S.tc][1],engraved:S.tc===S.hook,x,base:ARM.mid+fs*.36,fs,w:twS});
   }
+  face3d(face);
 }
+
+/* 3D preview: same artwork and same spot on the arm as the flat drawing above, which stays as the backup when 3D can't run */
+let V=null,tint=null,lastFace=null;const art={};
+function look(n){document.querySelectorAll("#looks [data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===n))}
+function face3d(items){
+  if(!V)return;
+  const hookHex=COLORS[S.hook][1];V.setColour(hookHex);
+  const k=JSON.stringify([items,hookHex]);if(k===lastFace)return;
+  const what=JSON.stringify(items.map(i=>[i.text,i.logo,i.hex,i.mono]));
+  if(lastFace!==null&&items.length&&what!==face3d.what){V.view("front");look("front")}
+  lastFace=k;face3d.what=what;
+  const out=[];
+  for(const i of items){
+    if(i.logo){
+      const a=art[i.logo];
+      if(!a){loadArt(i.logo);continue}
+      if(a!=="wait")out.push({...i,cv:i.mono?tint(a.mono,i.hex):a.raw});
+    }else{
+      const R=32,f=`800 ${i.fs*R}px "Barlow Condensed",sans-serif`,cv=document.createElement("canvas"),x=cv.getContext("2d");x.font=f;
+      const tw=x.measureText(i.text).width,pad=i.fs*R*.1;cv.width=Math.ceil(tw+2*pad);cv.height=Math.ceil(i.fs*R*1.3);
+      x.font=f;x.fillStyle=i.hex;x.fillText(i.text,pad,i.fs*R*.98);
+      const q=i.w/tw;out.push({cv,engraved:i.engraved,x:i.x-pad*q,y:i.base-i.fs*.98,w:cv.width*q,h:cv.height/R});
+    }
+  }
+  V.setFace(out,hookHex);
+}
+function loadArt(url){
+  art[url]="wait";const im=new Image();
+  im.onload=()=>{
+    const k=1400/Math.max(im.naturalWidth||300,im.naturalHeight||150),mk=()=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round((im.naturalWidth||300)*k));c.height=Math.max(1,Math.round((im.naturalHeight||150)*k));return c};
+    const raw=mk(),mono=mk(),x=raw.getContext("2d");x.drawImage(im,0,0,raw.width,raw.height);
+    /* one colour: dark artwork stays, light artwork drops out (same rule as the flat drawing) */
+    const d=x.getImageData(0,0,raw.width,raw.height),p=d.data;for(let o=0;o<p.length;o+=4)p[o+3]=Math.max(0,Math.min(255,(p[o+3]-.33*(p[o]+p[o+1]+p[o+2]))*2.2-64));
+    mono.getContext("2d").putImageData(d,0,0);art[url]={raw,mono};lastFace=null;render();
+  };
+  im.onerror=()=>{};im.src=url;
+}
+$("looks").onclick=e=>{const b=e.target.closest("[data-v]");if(b&&V){V.view(b.dataset.v);look(b.dataset.v)}};
+(async()=>{
+  try{
+    const m=await import("./viewer.js");
+    V=await m.createViewer($("pv3"),{url:new URL("./model/hook.bin",document.baseURI).href,arm:ARM,reduced:matchMedia("(prefers-reduced-motion:reduce)").matches});tint=m.tint;
+    render();requestAnimationFrame(()=>requestAnimationFrame(()=>{$("view").classList.add("on");$("looks").hidden=false;$("vnote").textContent="Drag to turn it · 138 × 88 mm, 22 mm thick"}));
+  }catch(e){console.warn("3D preview unavailable",e);V=null;$("vnote").textContent="Actual shape · 138 × 88 mm, 22 mm thick"}
+})();
 
 function withExample(fn){
   if(!S.example)return fn();
@@ -408,7 +471,7 @@ function summary(c){
     "HEADREST HOOK ORDER",
     "Hook colour: "+COLORS[S.hook][0],
     "Text: "+(c.hasText?S.t1.trim()+" ("+(S.tc===S.hook?"engraved":COLORS[S.tc][0])+")":"none"),
-    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?(S.lc===S.hook?"engraved":COLORS[S.lc][0]):S.ln+" colours")+(S.repeat?" (ordered before)":" (new, $40 design)"):"none"),
+    "Logo: "+(c.hasLogo?(logoName||"yes")+", "+(S.lmode==="one"?(S.lc===S.hook?"engraved":COLORS[S.lc][0]):S.ln+" colours")+(S.repeat?" (Layer3D already has it, no design charge)":" (new, $40 design)"):"none"),
     "Price per hook: "+money(c.each),
     "Quantity: "+c.q,
     "Delivery: "+(S.ship==="ship"?"Ship":"Pickup in Estevan"),
