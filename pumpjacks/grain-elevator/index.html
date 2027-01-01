@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your grain elevator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="draft" id="draft" hidden>Draft page: ordering is turned off.</div>
+<header class="band top"><div class="wrap">
+  <span class="brand">Layer3D · Estevan, SK</span>
+  <h1>Build your grain elevator</h1>
+  <p>A 3D printed model of the old wooden prairie elevators, with the POOL sign on two sides and your town on the front.</p>
+  <nav aria-label="Our miniatures"><p>More miniatures: <a href="/" style="color:var(--vis);font-weight:600;white-space:nowrap">Desk pumpjack</a> · <a href="/floorhand/" style="color:var(--vis);font-weight:600;white-space:nowrap">Floorhand set</a> · <a href="/tricone/" style="color:var(--vis);font-weight:600;white-space:nowrap">Tricone bit</a></p></nav>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap grid">
+  <section class="stage" aria-label="Preview">
+    <div class="view" id="view"><img src="img/poster.jpg" alt="White model grain elevator with a tan roof, yellow POOL signs and red shed doors"><canvas id="pv" tabindex="0" role="img" aria-label="3D preview of your grain elevator. Drag, or use the left and right arrow keys, to turn it."></canvas><p id="vnote">Loading the 3D model…</p></div>
+    <div class="looks" id="looks"></div>
+    <div class="price"><div><div class="big" id="each"></div><small>each · assembled</small></div><div style="text-align:right"><div style="font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap" id="tot"></div><small id="totnote"></small></div></div>
+  </section>
+  <div class="controls">
+    <div class="card"><h2>1. Your town</h2><p class="hint">The name goes on the sign under POOL on the front. Any town works, and so does a farm or family name. Long names shrink to fit.</p>
+      <label class="f" for="t1">Name on the sign <span class="hint" id="c1"></span></label><input type="text" id="t1" placeholder="e.g. Montmartre" autocomplete="off" autocapitalize="characters">
+      <p class="hint" id="badch" role="status" hidden></p></div>
+    <div class="card"><h2 style="margin-bottom:10px">What you get</h2><ul class="inc"><li>About 9 1/2 in tall on a 5 3/4 by 4 1/4 in base</li><li>Drive shed with doors that swing open, front and back</li><li>White siding, tan roof and base, red and yellow signs</li><li>Your town name on the front</li><li>Comes assembled</li></ul>
+      <div class="photos" id="photos"></div><p class="hint" style="margin-bottom:0">Photos of our own print.</p></div>
+    <div class="card"><h2>2. Logo (optional)</h2><p class="hint">Put your logo on the town sign, on its own or beside the name. The sign is small, about 2 3/8 by 3/8 in, so simple logos work best. A new logo has a one-time $40 design charge. After that you can use it again on any of our products at no extra cost.</p>
+      <label class="drop"><input type="file" id="lf" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lthumb" alt="" hidden><span id="ltext"><b>Choose a logo file</b><br><span class="hint">PNG, JPG or SVG. A logo on a white or clear background works best.</span></span></label>
+      <button type="button" class="linkbtn" id="lclear" hidden>Remove logo</button>
+      <label class="check"><input type="checkbox" id="repeat"> Layer3D already has my logo from an earlier order, on any product (no $40 charge, no need to upload it again)</label>
+      <div id="lfields" hidden><label class="f">Logo colours</label><div class="seg"><label><input type="radio" name="lmode" value="one"> Red, like the lettering</label><label><input type="radio" name="lmode" value="full"> Its own colours</label></div>
+        <div id="lfull"><label class="f" for="ln">How many colours are in your logo?</label><select id="ln"><option value="2">2 colours</option><option value="3">3 colours</option><option value="4">4 colours</option></select></div></div></div>
+    <div class="card"><h2>3. Quantity and delivery</h2><label class="f" for="q">How many elevators?</label>
+      <div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><input type="number" id="q" min="1" max="200" inputmode="numeric"><button type="button" id="qp" aria-label="One more">+</button></div>
+      <p class="hint" id="many" style="margin-top:8px" hidden>Want a different town on each one? List them in the notes below.</p>
+      <label class="f">Delivery</label><div class="seg"><label><input type="radio" name="ship" value="pickup"> Pick up in Estevan</label><label><input type="radio" name="ship" value="ship"> Ship to me</label></div>
+      <p class="hint" style="margin-top:8px" id="shiphint"></p>
+      <label class="check"><input type="checkbox" id="sk"> Saskatchewan address (6% PST, always added for pickup)</label></div>
+  </div>
+</div></main>
+<section class="band ticket"><div class="wrap">
+  <h2>Your order</h2>
+  <div class="tgrid"><div>
+      <table><tbody id="lines"></tbody></table>
+      <p class="hint" style="margin-top:10px">This is an estimate. We'll email you a proof of your sign and confirm the final price and timing before anything prints.</p>
+    </div>
+    <form id="of" novalidate>
+      <div class="row2">
+        <div><label class="f" for="nm">Name</label><input type="text" id="nm" autocomplete="name"></div>
+        <div><label class="f" for="co">Company (optional)</label><input type="text" id="co" autocomplete="organization"></div>
+        <div><label class="f" for="em">Email</label><input type="email" id="em" autocomplete="email"></div>
+        <div><label class="f" for="ph">Phone</label><input type="tel" id="ph" autocomplete="tel"></div>
+      </div>
+      <label class="f" for="nt">Anything else?</label>
+      <textarea id="nt" placeholder="Needed-by date, shipping address…"></textarea>
+      <div class="btns">
+        <button type="button" class="btn go" id="send" hidden>Order and pay by card</button>
+        <a class="btn go" id="mail" href="#">Email my order</a>
+        <button type="button" class="btn" id="copy">Copy order details</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </div>
+</div></section>
+<footer class="band foot"><div class="wrap">Layer3D · 3D printed in Estevan, Saskatchewan · <a href="https://layer3dsask.square.site/" style="color:inherit">layer3dsask.square.site</a></div></footer>
+<!-- same Netlify form as the pumpjack page, so its email alert covers these orders too; keep the fields identical -->
+<form name="pumpjack-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="order_ref"><input name="name"><input name="company"><input name="email"><input name="phone">
+  <textarea name="order"></textarea><textarea name="notes"></textarea><input name="nameplate_text">
+  <input type="file" name="nameplate_svg"><input type="file" name="logo">
+</form>
+<script src="../js/opentype.min.js" defer></script>
+<script type="module">import {start} from "./page.js";start();</script>
+</body>
+</html>
