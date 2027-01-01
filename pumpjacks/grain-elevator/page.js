@@ -113,6 +113,7 @@ export function start({font:getFont=loadFont,model=new URL("./model/elevator.bin
       const d=new Date(),two=n=>String(n).padStart(2,"0"),ref=`${C.REF}-${two(d.getFullYear()%100)}${two(d.getMonth()+1)}${two(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`,sum=summary(c),fd=new FormData();
       for(const[k,v]of Object.entries({"form-name":"pumpjack-order",order_ref:ref,"bot-field":"",name:S.nm.trim(),company:S.co.trim(),email:S.em.trim(),phone:S.ph.trim(),order:sum,notes:S.nt.trim(),nameplate_text:c.text}))fd.append(k,v);
       if(logo)fd.append("logo",logo.file,logo.name);
+      if(c.text&&font)try{const{addPrintFiles}=await import("../print/attach.mjs");await addPrintFiles(fd,ref,{font,text:c.text,product:"grain-elevator",plate:"#FFFFFF",ink:RED,logo:logo?logo.ar:0,logoFile:logo&&logo.file})}catch(e){}
       const r=await fetch("/",{method:"POST",body:fd});if(!r.ok)throw new Error(r.status);
       const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim()};let url=null;
       /* then hand over to Square checkout; the price is worked out again on the server. A shipping quote goes in unpaid. */

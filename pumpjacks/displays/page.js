@@ -175,6 +175,7 @@ export function start(C,{font:getFont=loadFont,model=s=>new URL(`./model/${s}.bi
       for(const[k,v]of Object.entries({"form-name":"pumpjack-order",order_ref:ref,"bot-field":"",name:S.nm.trim(),company:S.co.trim(),email:S.em.trim(),phone:S.ph.trim(),order:sum,notes:S.nt.trim(),nameplate_text:c.text}))fd.append(k,v);
       if(c.text&&font)fd.append("nameplate_svg",new File([plateSVG(font,c.text,COLORS[S.text][1])],(c.text.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"name")+"-plate.svg",{type:"image/svg+xml"}));
       if(logo&&plated())fd.append("logo",logo.file,logo.name);
+      if(c.text&&font)try{const{addPrintFiles}=await import("../print/attach.mjs");await addPrintFiles(fd,ref,{font,text:c.text,product:C.KEY==="tricone"?"tricone-"+S.size:C.KEY,plate:COLORS[S.plate][1],ink:COLORS[S.text][1],logo:logo?logo.ar:0,logoFile:logo&&logo.file})}catch(e){}
       const r=await fetch("/",{method:"POST",body:fd});if(!r.ok)throw new Error(r.status);
       const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim(),kit:!!Z().kit,one:Z().one||C.ONE};let url=null;
       /* then hand over to Square checkout; the price is worked out again on the server. A shipping quote goes in unpaid. */

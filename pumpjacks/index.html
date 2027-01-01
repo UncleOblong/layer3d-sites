@@ -201,7 +201,7 @@ tr.sum td{font:800 24px "Barlow Condensed",sans-serif;border-bottom:0;padding-to
 <form name="pumpjack-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input name="bot-field"><input name="order_ref"><input name="name"><input name="company"><input name="email"><input name="phone">
   <textarea name="order"></textarea><textarea name="notes"></textarea><input name="nameplate_text">
-  <input type="file" name="nameplate_svg"><input type="file" name="logo">
+  <input type="file" name="nameplate_svg"><input type="file" name="plate_3mf"><input type="file" name="text_stl"><input type="file" name="logo">
 </form>
 <script src="js/opentype.min.js" defer></script>
 <script type="module">
@@ -380,6 +380,7 @@ $("send").onclick=async()=>{
     fd.append("order",summary(c));fd.append("notes",S.nt.trim());fd.append("nameplate_text",c.hasText?S.t1.trim():"");
     if(c.hasText){try{const svg=await nameplateSVG(S.t1.trim(),COLORS[S.tc][1]);const nm=(S.t1.trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"nameplate")+"-nameplate.svg";fd.append("nameplate_svg",new File([svg],nm,{type:"image/svg+xml"}))}catch(e){}}
     if(logoFile)fd.append("logo",logoFile,logoFile.name);
+    if(c.hasText){try{const f=await getFont(),{addPrintFiles}=await import("./print/attach.mjs");await addPrintFiles(fd,ref,{font:f,text:S.t1.trim(),product:S.size==="full"?"pumpjack-full":"pumpjack-s64",plate:COLORS[S.base][1],ink:COLORS[S.tc][1],logo:logoFile?logoAR:0,logoFile})}catch(e){}}
     const r=await fetch("/",{method:"POST",body:fd});
     if(!r.ok)throw new Error(r.status);
     const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim()};

@@ -216,7 +216,7 @@ textarea{min-height:84px;resize:vertical}
 <form name="hook-order" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input name="bot-field"><input name="order_ref"><input name="name"><input name="company"><input name="email"><input name="phone">
   <textarea name="order"></textarea><textarea name="notes"></textarea>
-  <input type="file" name="logo">
+  <input type="file" name="logo"><input type="file" name="text_stl">
 </form>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbimg" alt=""><button type="button" id="lbx" aria-label="Close">×</button></div>
 
@@ -546,6 +546,12 @@ $("send").onclick=async()=>{
     fd.append("name",S.nm.trim());fd.append("company",S.co.trim());fd.append("email",S.em.trim());fd.append("phone",S.ph.trim());
     fd.append("order",summary(c));fd.append("notes",S.nt.trim());
     if(logoFile)fd.append("logo",logoFile,logoFile.name);
+    /* the lettering as an STL, ready to drop onto the hook; loads only when an order is sent */
+    if(c.hasText)try{
+      if(!window.opentype)await new Promise((res,rej)=>{const t=document.createElement("script");t.src="print/opentype.min.js";t.onload=res;t.onerror=rej;document.head.append(t)});
+      const buf=await(await fetch("print/bc800.woff")).arrayBuffer(),{addPrintFiles}=await import("./print/attach.mjs");
+      await addPrintFiles(fd,ref,{font:opentype.parse(buf),text:S.t1.trim().toUpperCase(),product:"hook",logo:logoFile?logoAR:0,logoFile});
+    }catch(e){}
     const r=await fetch("/",{method:"POST",body:fd});
     if(!r.ok)throw new Error(r.status);
     const rec={ref,rows:$("lines").innerHTML,name:S.nm.trim(),email:S.em.trim()};
