@@ -2,7 +2,7 @@
    While LIVE is false nobody can order or pay. Prices are dollars before PST.
    SHIP: [[up to this many, dollars], ...]. Above the last number the order comes in unpaid and shipping is quoted by email. */
 export const LIVE=true;
-export const PATH="/grain-elevator/",REF="GE",TITLE="Pool grain elevator",PRICE=90,SHIP=[[1,30]];
+export const PATH="/grain-elevator/",REF="GE",TITLE="Pool grain elevator",PRICE=94,SHIP=[[1,30]];
 export const SETUP=40,PST=.06,MAXTEXT=20;
 /* real prints: [file in img/, what it shows] */
 export const PHOTOS=[["open","Shed doors open"],["closed","Shed doors closed"],["side","From the shed side"],["sign","The signs up close"],["drive","The shed is open right through"]];

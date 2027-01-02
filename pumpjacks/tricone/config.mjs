@@ -5,8 +5,8 @@ export const LIVE=true;
 export const KEY="tricone",PATH="/tricone/",REF="TB",TITLE="Tricone bit",ONE="bit",MANY="bits";
 export const CHOICE="Size";
 export const SIZES={
-  "6in":{name:"6 in desk size",label:"Tricone bit, 6 in",note:"6 in tall on a 5 in square stand",price:80,ship:[[1,35]]},
-  "11in":{name:"11 in large",label:"Tricone bit, 11 in",note:"11 in tall on a 9 in square stand",price:225,ship:[[1,35]]}
+  "6in":{name:"6 in desk size",label:"Tricone bit, 6 in",note:"6 in tall on a 5 in square stand",price:84,ship:[[1,35]]},
+  "11in":{name:"11 in large",label:"Tricone bit, 11 in",note:"11 in tall on a 9 in square stand",price:233,ship:[[1,35]]}
 };
 /* real prints: [file in img/, what it shows] */
 export const PHOTOS=[["bit-1","The 6 in size on its stand"],["bit-2","The 6 in size lifted out of its stand, with the threaded pin showing"]];
